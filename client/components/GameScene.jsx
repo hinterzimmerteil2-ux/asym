@@ -23,10 +23,10 @@ const COLOR_CURADOR = '#f2a154';
 const COLOR_PACIENTE = '#5fd58c';
 const COLOR_UNASSIGNED = '#8a8da3';
 
-const COLOR_FLOOR_MATCH = '#4f5a56';
+const COLOR_FLOOR_MATCH = '#4f575c';
 const COLOR_METAL = '#8a8674';
 const COLOR_WALL_TINT = '#bcd6ea';
-const COLOR_EMERGENCY_LIGHT = '#5468ff';
+const COLOR_EMERGENCY_LIGHT = '#4f9fd8';
 
 MC_AIM.aimAt = function aimAt(clientX, clientY) {
   const { cam, el, me } = MC_AIM;
@@ -2238,9 +2238,9 @@ function PlayerCapsule({ playerId, entityState, color, isMe, isCurator, stunned,
 
 const LOBBY_THEMES = {
   espera: { bone: '#ddd0bd', boneDark: '#b9aa94', ink: '#1a1215', wine: '#5e2a33', wineDark: '#43202a', gold: '#f0c26b', red: '#d94a52', leaf: '#2f5a43', floor: '#b7aa9c', win: '#8fb1cf', winE: '#6f93b8', lamp: '#ffe2b0', light: '#ffd9ad', light2: '#ffe3c4', lightI: 38, ambient: '#ffe9d6', ambientI: 0.5, dir: '#ffdcb8', dirI: 0.7, hemi: ['#ffe3c8', '#2a1c20', 0.4], bg: '#140d10', windows: true },
-  pasillo: { bone: '#41605f', boneDark: '#8aa09c', ink: '#0d1517', wine: '#25373a', wineDark: '#1b292c', gold: '#8fe0c8', red: '#d94a52', leaf: '#2f5a43', floor: '#7f8e8c', win: '#3a5a78', winE: '#2b4968', lamp: '#bfeee0', light: '#bfeee0', light2: '#a8d8ff', lightI: 30, ambient: '#bfe6e0', ambientI: 0.5, dir: '#a8d8ff', dirI: 0.45, hemi: ['#a8d8e8', '#10181a', 0.35], bg: '#070d10', windows: true },
+  pasillo: { bone: '#3f5766', boneDark: '#8a9ca8', ink: '#0d1517', wine: '#26343c', wineDark: '#1c262c', gold: '#9cc8e8', red: '#d94a52', leaf: '#2f5a43', floor: '#7e8c96', win: '#3a5a78', winE: '#2b4968', lamp: '#d2e6f2', light: '#d2e6f2', light2: '#a8d8ff', lightI: 30, ambient: '#c8dcea', ambientI: 0.5, dir: '#a8d8ff', dirI: 0.45, hemi: ['#a8c4d8', '#10171c', 0.35], bg: '#070b10', windows: true },
   quirofano: { bone: '#d6e4e4', boneDark: '#a9c0c0', ink: '#10181a', wine: '#2f6f73', wineDark: '#24595c', gold: '#9fd8ff', red: '#d94a52', leaf: '#3a7a60', floor: '#94b6b6', win: '#b9d9ec', winE: '#9fc4dc', lamp: '#e6f6ff', light: '#e3f4ff', light2: '#d8efff', lightI: 40, ambient: '#e3f4ff', ambientI: 0.6, dir: '#dff0ff', dirI: 0.6, hemi: ['#e3f4ff', '#1a2a2c', 0.45], bg: '#0a1214', windows: false },
-  patio: { bone: '#3f6b48', boneDark: '#8a8272', ink: '#1d2a1f', wine: '#6c6254', wineDark: '#554c40', gold: '#e7c98a', red: '#d94a52', leaf: '#4f8a52', floor: '#9a917f', win: '#8fb1cf', winE: '#6f93b8', lamp: '#ffe2b0', light: '#ffd19a', light2: '#ffe0b8', lightI: 34, ambient: '#fff1d6', ambientI: 0.6, dir: '#ffd19a', dirI: 0.9, hemi: ['#ffe6c0', '#2a2a40', 0.5], bg: '#1b1830', windows: false },
+  patio: { bone: '#b8975c', boneDark: '#8a8272', ink: '#2a2418', wine: '#7a6a4c', wineDark: '#5e5039', gold: '#e7c98a', red: '#d94a52', leaf: '#4f8a52', floor: '#9a917f', win: '#8fb1cf', winE: '#6f93b8', lamp: '#ffe2b0', light: '#ffd19a', light2: '#ffe0b8', lightI: 34, ambient: '#fff1d6', ambientI: 0.6, dir: '#ffd19a', dirI: 0.9, hemi: ['#ffe6c0', '#2a2a40', 0.5], bg: '#1b1830', windows: false },
 };
 function resolveLobbyTheme() {
   if (LOBBY_THEMES[lobbyThemeStore.pref]) return lobbyThemeStore.pref;
@@ -2742,6 +2742,40 @@ function PitMesh({ p, pits }) {
   );
 }
 
+const GUIDE_COLORS = ['#e0a21f', '#3f86bd', '#2f8f6b'];
+
+function FloorGuides({ halfSize, pits }) {
+  const segs = useMemo(() => {
+    const out = [];
+    const w = 0.15;
+    GUIDE_COLORS.forEach((c, i) => {
+      const off = (i - 1) * 0.26;
+      const blocked = (pits || [])
+        .filter((p) => Math.abs(off - p.z) < p.hz + w)
+        .map((p) => [p.x - p.hx - 0.2, p.x + p.hx + 0.2])
+        .sort((a, b) => a[0] - b[0]);
+      const end = halfSize - 1;
+      let cur = -end;
+      for (const [a, b] of blocked) {
+        if (a > cur) out.push({ c, a: cur, b: Math.min(a, end), z: off });
+        cur = Math.max(cur, b);
+      }
+      if (cur < end) out.push({ c, a: cur, b: end, z: off });
+    });
+    return out;
+  }, [halfSize, pits]);
+  return (
+    <group>
+      {segs.map((s, i) => (
+        <mesh key={i} position={[(s.a + s.b) / 2, 0.012, s.z]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[s.b - s.a, 0.15]} />
+          <meshStandardMaterial color={s.c} emissive={s.c} emissiveIntensity={0.18} roughness={0.8} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function Ground({ halfSize, themed, pits, lobby, lobbyFloor }) {
   const tex = useMemo(() => (themed || lobby ? getTexture('tile', 0.25, 0.25) : null), [themed, lobby]);
   const groundGeo = useMemo(() => {
@@ -2766,6 +2800,7 @@ function Ground({ halfSize, themed, pits, lobby, lobbyFloor }) {
         <primitive object={groundGeo} attach="geometry" />
         <meshStandardMaterial color={lobby ? lobbyFloor : tex ? '#ffffff' : floorColor} map={tex} roughness={themed || lobby ? 0.75 : 0.9} />
       </mesh>
+      {themed && <FloorGuides halfSize={halfSize} pits={pits} />}
       {!themed && !lobby && <gridHelper
         args={[halfSize * 2, Math.round(halfSize * 1.33), gridColorMajor, gridColorMinor]}
         position={[0, 0.01, 0]}
@@ -4841,11 +4876,11 @@ export default function GameScene({
     <Canvas key={`${g.antialias}-${g.textures}-${g.poly}`} dpr={isBoard() ? Math.min(g.dpr, 1) : coarse ? Math.min(g.dpr, 2) : g.dpr} gl={{ antialias: g.antialias, alpha: false, stencil: false, powerPreference: g.minimal ? 'low-power' : 'high-performance' }} onCreated={onGlCreated} camera={{ position: [0, 3, 7], fov: 60 }}>
       <LiteGate on={g.minimal} poly={g.poly} />
       {g.minimal && <FrameCap fps={30} />}
-      <ambientLight intensity={phase === 'action' ? (gameMode === 'lights' ? 0.22 : g.lights ? 0.55 : 0.95) : lobbyTheme.ambientI} color={phase === 'action' ? '#cfc6c4' : lobbyTheme.ambient} />
-      <directionalLight position={phase === 'action' ? [-30, 40, -45] : [-6, 14, 8]} intensity={phase === 'action' ? (gameMode === 'lights' ? 0.12 : 0.7) : lobbyTheme.dirI} color={phase === 'action' ? '#ffc0a8' : lobbyTheme.dir} />
-      <hemisphereLight args={phase === 'action' ? ['#8f7c8a', '#33262e', gameMode === 'lights' ? 0.12 : 0.6] : lobbyTheme.hemi} />
-      <color attach="background" args={[phase === 'action' ? '#090607' : lobbyTheme.bg]} />
-      <fog attach="fog" args={phase === 'action' ? (gameMode === 'lights' ? ['#030203', 2, (playerById.get(myPlayerId)?.isAsymRole ? 34 : 22) * (lmsActive ? 0.6 : 1)] : ['#130b0e', 45, g.fogFar]) : [lobbyTheme.bg, 45, 130]} />
+      <ambientLight intensity={phase === 'action' ? (gameMode === 'lights' ? 0.22 : g.lights ? 0.55 : 0.95) : lobbyTheme.ambientI} color={phase === 'action' ? '#c8d2d8' : lobbyTheme.ambient} />
+      <directionalLight position={phase === 'action' ? [-30, 40, -45] : [-6, 14, 8]} intensity={phase === 'action' ? (gameMode === 'lights' ? 0.12 : 0.7) : lobbyTheme.dirI} color={phase === 'action' ? '#ffd3b4' : lobbyTheme.dir} />
+      <hemisphereLight args={phase === 'action' ? ['#8ea3b0', '#222d34', gameMode === 'lights' ? 0.12 : 0.6] : lobbyTheme.hemi} />
+      <color attach="background" args={[phase === 'action' ? '#070c10' : lobbyTheme.bg]} />
+      <fog attach="fog" args={phase === 'action' ? (gameMode === 'lights' ? ['#020304', 2, (playerById.get(myPlayerId)?.isAsymRole ? 34 : 22) * (lmsActive ? 0.6 : 1)] : ['#0b1216', 45, g.fogFar]) : [lobbyTheme.bg, 45, 130]} />
       <GlProbe />
       <NotifyMarks entities={entities} />
       {phase === 'action' && <ScanMarks entities={entities} myId={myPlayerId} />}

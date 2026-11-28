@@ -69,27 +69,47 @@ function draw(name) {
   if (name === 'tile' || name === 'marble') {
     const cell = S / 4;
     for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) {
-      const dark = (x + y) % 2;
-      const l = dark ? R(70, 82) : R(150, 166);
-      g.fillStyle = dark ? `rgb(${l * 0.6 | 0},${l * 0.78 | 0},${l * 0.74 | 0})` : `rgb(${l * 0.92 | 0},${l * 0.96 | 0},${l * 0.9 | 0})`;
+      const t = R(-6, 6);
+      g.fillStyle = `rgb(${138 + t | 0},${146 + t | 0},${148 + t | 0})`;
       g.fillRect(x * cell, y * cell, cell, cell);
     }
-    g.strokeStyle = 'rgba(30,38,36,0.7)';
-    g.lineWidth = 2;
-    for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * cell, 0); g.lineTo(i * cell, S); g.moveTo(0, i * cell); g.lineTo(S, i * cell); g.stroke(); }
-    stains(8, 'rgba(40,34,20,0.35)', 60);
-    stains(3, 'rgba(70,20,16,0.28)', 34);
-    cracks(5, 'rgba(10,12,12,0.55)');
-    noise(500, 0.12);
-    vignette(0.25);
+    const chips = [['62,74,84', 0.55], ['226,224,212', 0.6], ['176,150,112', 0.5], ['96,112,122', 0.5]];
+    for (let i = 0; i < 520; i++) {
+      const [col, a] = chips[(Math.random() * chips.length) | 0];
+      g.fillStyle = `rgba(${col},${a})`;
+      g.beginPath();
+      g.ellipse(R(0, S), R(0, S), R(0.8, 3.2), R(0.6, 2.2), R(0, Math.PI), 0, Math.PI * 2);
+      g.fill();
+    }
+    for (let i = 0; i < 4; i++) {
+      g.strokeStyle = `rgba(${i % 2 ? '255,255,255' : '20,26,30'},0.045)`;
+      g.lineWidth = R(10, 22);
+      g.lineCap = 'round';
+      g.beginPath();
+      const x = R(0, S), y = R(0, S), a = R(0, Math.PI);
+      g.moveTo(x, y);
+      g.lineTo(x + Math.cos(a) * R(60, 140), y + Math.sin(a) * R(60, 140));
+      g.stroke();
+    }
+    for (let i = 0; i <= 4; i++) {
+      g.strokeStyle = 'rgba(30,38,44,0.85)';
+      g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(i * cell, 0); g.lineTo(i * cell, S); g.moveTo(0, i * cell); g.lineTo(S, i * cell); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.14)';
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(i * cell + 2, 0); g.lineTo(i * cell + 2, S); g.moveTo(0, i * cell + 2); g.lineTo(S, i * cell + 2); g.stroke();
+    }
+    stains(3, 'rgba(40,34,20,0.14)', 40);
+    cracks(2, 'rgba(10,12,12,0.4)');
+    noise(380, 0.1);
   } else if (name === 'plaster') {
-    g.fillStyle = '#b8bfb2'; g.fillRect(0, 0, S, S);
+    g.fillStyle = '#c3c5bc'; g.fillRect(0, 0, S, S);
     stains(10, 'rgba(70,64,40,0.35)', 70);
-    g.fillStyle = '#2f5a56'; g.fillRect(0, 150, S, 106);
-    g.fillStyle = '#3d6e69';
+    g.fillStyle = '#34505f'; g.fillRect(0, 150, S, 106);
+    g.fillStyle = '#425e6d';
     for (let i = 0; i < 6; i++) g.fillRect(0, 150 + i * 18, S, 1);
-    g.fillStyle = '#d7d9cb'; g.fillRect(0, 144, S, 6);
-    g.fillStyle = '#1a2f2d'; g.fillRect(0, 150, S, 2);
+    g.fillStyle = '#dfddd2'; g.fillRect(0, 144, S, 6);
+    g.fillStyle = '#17252d'; g.fillRect(0, 150, S, 2);
     for (let i = 0; i < 14; i++) {
       const x = R(0, S), y = R(0, 140), w = R(8, 34), h = R(6, 26);
       g.fillStyle = 'rgba(86,78,60,0.7)';
@@ -97,7 +117,7 @@ function draw(name) {
     }
     drips(7, 'rgba(60,52,30,0.45)');
     cracks(3, 'rgba(25,24,20,0.5)');
-    g.fillStyle = '#101614'; g.fillRect(0, S - 6, S, 6);
+    g.fillStyle = '#0f1519'; g.fillRect(0, S - 6, S, 6);
     noise(700, 0.12);
   } else if (name === 'concrete') {
     g.fillStyle = '#7c8580'; g.fillRect(0, 0, S, S);
@@ -107,8 +127,8 @@ function draw(name) {
     g.strokeStyle = 'rgba(20,24,22,0.55)'; g.lineWidth = 2; g.strokeRect(1, 1, S - 2, S - 2);
     noise(900, 0.16);
   } else if (name === 'roof') {
-    g.fillStyle = '#58655f'; g.fillRect(0, 0, S, S);
-    g.strokeStyle = '#2a3330'; g.lineWidth = 3;
+    g.fillStyle = '#595f64'; g.fillRect(0, 0, S, S);
+    g.strokeStyle = '#2b2f32'; g.lineWidth = 3;
     for (let y = 0; y < S; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(S, y); g.stroke(); for (let x = (y / 32) % 2 ? 0 : 32; x < S; x += 64) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke(); } }
     stains(12, 'rgba(20,24,20,0.4)', 50);
     noise(400, 0.14);

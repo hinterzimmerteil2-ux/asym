@@ -14,8 +14,8 @@ function rng(seed) {
   };
 }
 
-const TRIM = '#1c2523';
-const SIGNS = [['URGENCIAS', '#7a1f1f'], ['QUIRÓFANO', '#1f4f5c'], ['RADIOLOGÍA', '#2c3f66'], ['UCI', '#7a1f1f'], ['PISO 1', '#3b4a40'], ['PISO 2', '#3b4a40'], ['PISO 3', '#3b4a40'], ['PISO 4', '#3b4a40'], ['PISO 5', '#3b4a40'], ['MORGUE', '#2a2a2a'], ['ESCALERA →', '#4a4a1f'], ['← SALIDA', '#1f5c34']];
+const TRIM = '#1d2124';
+const SIGNS = [['URGENCIAS', '#7a1f1f'], ['QUIRÓFANO', '#1f4f5c'], ['RADIOLOGÍA', '#2c3f66'], ['UCI', '#7a1f1f'], ['PISO 1', '#3c4449'], ['PISO 2', '#3c4449'], ['PISO 3', '#3c4449'], ['PISO 4', '#3c4449'], ['PISO 5', '#3c4449'], ['MORGUE', '#2a2a2a'], ['ESCALERA →', '#4a4a1f'], ['← SALIDA', '#1f5c34']];
 const texCache = new Map();
 
 function signTexture(text, bg) {
@@ -70,20 +70,20 @@ function Furniture({ kind, x, detail }) {
   if (kind === 'bed') {
     return (
       <group position={[x, 0, 0.55]}>
-        <Box p={[0, 0.45, 0]} s={[2.1, 0.12, 0.9]} c="#4a5550" />
+        <Box p={[0, 0.45, 0]} s={[2.1, 0.12, 0.9]} c="#4b5054" />
         <Box p={[0, 0.62, 0]} s={[2.0, 0.2, 0.82]} c="#a9ab9c" r={1} />
-        {detail && <Box p={[-1.0, 0.85, 0]} s={[0.08, 0.7, 0.9]} c="#3a4440" />}
+        {detail && <Box p={[-1.0, 0.85, 0]} s={[0.08, 0.7, 0.9]} c="#3b3f43" />}
         {detail && <Box p={[0.3, 0.85, 0.44]} s={[1.4, 0.05, 0.04]} c="#8a9590" />}
-        {detail && <Box p={[0.3, 0.3, 0.42]} s={[1.9, 0.3, 0.04]} c="#2a312e" />}
+        {detail && <Box p={[0.3, 0.3, 0.42]} s={[1.9, 0.3, 0.04]} c="#2b2e30" />}
         {detail && <mesh position={[1.3, 0.9, 0.2]}><cylinderGeometry args={[0.025, 0.025, 1.8, 5]} /><meshStandardMaterial color="#8a9590" /></mesh>}
-        {detail && <Box p={[1.3, 1.7, 0.2]} s={[0.14, 0.22, 0.04]} c="#a9c4b5" />}
+        {detail && <Box p={[1.3, 1.7, 0.2]} s={[0.14, 0.22, 0.04]} c="#abb8c2" />}
       </group>
     );
   }
   if (kind === 'lockers') {
     return (
       <group position={[x, 0, 0.28]}>
-        {[-0.55, 0, 0.55].map((o, i) => <Box key={i} p={[o, 0.95, 0]} s={[0.52, 1.9, 0.5]} c={i === 1 ? '#4c6358' : '#56655d'} />)}
+        {[-0.55, 0, 0.55].map((o, i) => <Box key={i} p={[o, 0.95, 0]} s={[0.52, 1.9, 0.5]} c={i === 1 ? '#4e5961' : '#575e64'} />)}
       </group>
     );
   }
@@ -93,8 +93,8 @@ function Furniture({ kind, x, detail }) {
         <Box p={[0, 0.74, 0]} s={[1.5, 0.06, 0.65]} c="#5c4a36" />
         <Box p={[-0.65, 0.37, 0]} s={[0.08, 0.74, 0.6]} c="#3a3026" />
         <Box p={[0.65, 0.37, 0]} s={[0.08, 0.74, 0.6]} c="#3a3026" />
-        {detail && <Box p={[0.1, 1.0, -0.1]} s={[0.5, 0.36, 0.05]} c="#0e1311" />}
-        {detail && <Box p={[0.1, 0.84, -0.1]} s={[0.1, 0.12, 0.1]} c="#1b2220" />}
+        {detail && <Box p={[0.1, 1.0, -0.1]} s={[0.5, 0.36, 0.05]} c="#0e1113" />}
+        {detail && <Box p={[0.1, 0.84, -0.1]} s={[0.1, 0.12, 0.1]} c="#1c1f21" />}
       </group>
     );
   }
@@ -102,16 +102,16 @@ function Furniture({ kind, x, detail }) {
     return (
       <group position={[x, 0, 0.22]}>
         <Box p={[0, 1.0, 0]} s={[1.3, 2.0, 0.4]} c="#4a4f4b" />
-        {detail && [0.5, 1.0, 1.5].map((y) => <Box key={y} p={[0, y, 0.12]} s={[1.2, 0.04, 0.2]} c="#2e3430" />)}
-        {detail && [-0.4, 0, 0.35].map((o) => <Box key={o} p={[o, 1.1, 0.14]} s={[0.12, 0.2, 0.12]} c="#6b8a78" />)}
+        {detail && [0.5, 1.0, 1.5].map((y) => <Box key={y} p={[0, y, 0.12]} s={[1.2, 0.04, 0.2]} c="#2e3134" />)}
+        {detail && [-0.4, 0, 0.35].map((o) => <Box key={o} p={[o, 1.1, 0.14]} s={[0.12, 0.2, 0.12]} c="#6d7c88" />)}
       </group>
     );
   }
   if (kind === 'vending') {
     return (
       <group position={[x, 0, 0.45]}>
-        <Box p={[0, 0.95, 0]} s={[0.95, 1.9, 0.85]} c="#33423c" />
-        <mesh position={[0, 1.1, 0.43]}><planeGeometry args={[0.7, 1.0]} /><meshBasicMaterial color="#6e9a86" /></mesh>
+        <Box p={[0, 0.95, 0]} s={[0.95, 1.9, 0.85]} c="#343b41" />
+        <mesh position={[0, 1.1, 0.43]}><planeGeometry args={[0.7, 1.0]} /><meshBasicMaterial color="#718697" /></mesh>
       </group>
     );
   }
@@ -120,8 +120,8 @@ function Furniture({ kind, x, detail }) {
       <group position={[x, 0, 0.3]}>
         <Box p={[0, 0.45, 0.05]} s={[1.8, 0.07, 0.5]} c="#52483b" />
         <Box p={[0, 0.8, -0.15]} s={[1.8, 0.5, 0.06]} c="#52483b" />
-        <Box p={[-0.8, 0.22, 0.05]} s={[0.06, 0.44, 0.45]} c="#222826" />
-        <Box p={[0.8, 0.22, 0.05]} s={[0.06, 0.44, 0.45]} c="#222826" />
+        <Box p={[-0.8, 0.22, 0.05]} s={[0.06, 0.44, 0.45]} c="#222528" />
+        <Box p={[0.8, 0.22, 0.05]} s={[0.06, 0.44, 0.45]} c="#222528" />
       </group>
     );
   }
@@ -130,7 +130,7 @@ function Furniture({ kind, x, detail }) {
       <group position={[x, 0, 0.3]}>
         <Box p={[0, 0.45, 0]} s={[1.6, 0.9, 0.55]} c="#6f7b74" />
         {detail && <Box p={[0, 0.92, 0.05]} s={[0.55, 0.04, 0.35]} c="#14191a" />}
-        {detail && <Box p={[0, 1.15, -0.2]} s={[0.05, 0.3, 0.05]} c="#9aa7a0" />}
+        {detail && <Box p={[0, 1.15, -0.2]} s={[0.05, 0.3, 0.05]} c="#9ba1a6" />}
       </group>
     );
   }
@@ -145,24 +145,24 @@ function Furniture({ kind, x, detail }) {
   if (kind === 'xray') {
     return (
       <group position={[x, 1.7, 0.05]}>
-        <Box p={[0, 0, 0]} s={[1.2, 0.9, 0.08]} c="#1b2220" />
-        <mesh position={[0, 0, 0.05]}><planeGeometry args={[1.05, 0.75]} /><meshBasicMaterial color="#9fb8b0" /></mesh>
+        <Box p={[0, 0, 0]} s={[1.2, 0.9, 0.08]} c="#1c1f21" />
+        <mesh position={[0, 0, 0.05]}><planeGeometry args={[1.05, 0.75]} /><meshBasicMaterial color="#a1acb6" /></mesh>
       </group>
     );
   }
   if (kind === 'wheelchair') {
     return (
       <group position={[x, 0, 0.45]}>
-        <Box p={[0, 0.5, 0]} s={[0.55, 0.06, 0.5]} c="#1b2220" />
-        <Box p={[0, 0.85, -0.22]} s={[0.55, 0.6, 0.05]} c="#1b2220" />
-        {detail && [-0.3, 0.3].map((o) => <mesh key={o} position={[o, 0.32, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.32, 0.32, 0.05, 10]} /><meshStandardMaterial color="#2a312e" /></mesh>)}
+        <Box p={[0, 0.5, 0]} s={[0.55, 0.06, 0.5]} c="#1c1f21" />
+        <Box p={[0, 0.85, -0.22]} s={[0.55, 0.6, 0.05]} c="#1c1f21" />
+        {detail && [-0.3, 0.3].map((o) => <mesh key={o} position={[o, 0.32, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.32, 0.32, 0.05, 10]} /><meshStandardMaterial color="#2b2e30" /></mesh>)}
       </group>
     );
   }
   return (
     <group position={[x, 0, 0.1]}>
       <Box p={[0, 0.7, 0]} s={[1.3, 0.7, 0.12]} c="#6f7b74" />
-      {detail && <Box p={[-0.3, 0.7, 0.08]} s={[0.1, 0.1, 0.05]} c="#4f8f6a" />}
+      {detail && <Box p={[-0.3, 0.7, 0.08]} s={[0.1, 0.1, 0.05]} c="#54738a" />}
       {detail && <Box p={[0.3, 0.7, 0.08]} s={[0.1, 0.1, 0.05]} c="#4f6f9f" />}
     </group>
   );
@@ -177,7 +177,7 @@ function Window({ w }) {
       <mesh position={[0, 0, 0.08]}><planeGeometry args={[1.6, 1.4]} /><meshBasicMaterial color={w.lit ? '#d9d2a4' : '#101a20'} transparent opacity={w.broken ? 0.55 : 0.92} /></mesh>
       <mesh position={[0, 0, 0.1]}><boxGeometry args={[0.07, 1.4, 0.05]} /><meshStandardMaterial color={TRIM} /></mesh>
       {w.broken && <mesh position={[0.3, 0.15, 0.11]} rotation={[0, 0, 0.4]}><coneGeometry args={[0.4, 0.8, 3]} /><meshBasicMaterial color="#05080a" /></mesh>}
-      <mesh position={[0, -0.95, 0.14]}><boxGeometry args={[2.1, 0.1, 0.3]} /><meshStandardMaterial color="#2b3532" /></mesh>
+      <mesh position={[0, -0.95, 0.14]}><boxGeometry args={[2.1, 0.1, 0.3]} /><meshStandardMaterial color="#2c3034" /></mesh>
     </group>
   );
 }
@@ -227,8 +227,8 @@ function WallFace({ p, side, mats, seed, full, outer }) {
       {items.pil.map((u, i) => (
         <group key={i} position={[u, 0, 0.17]}>
           <mesh position={[0, p.h / 2, 0]}><boxGeometry args={[0.55, p.h, 0.35]} /><meshStandardMaterial color="#6e7770" roughness={0.95} /></mesh>
-          <mesh position={[0, 0.25, 0.02]}><boxGeometry args={[0.8, 0.5, 0.45]} /><meshStandardMaterial color="#2a312e" /></mesh>
-          <mesh position={[0, p.h - 0.25, 0.02]}><boxGeometry args={[0.8, 0.5, 0.45]} /><meshStandardMaterial color="#2a312e" /></mesh>
+          <mesh position={[0, 0.25, 0.02]}><boxGeometry args={[0.8, 0.5, 0.45]} /><meshStandardMaterial color="#2b2e30" /></mesh>
+          <mesh position={[0, p.h - 0.25, 0.02]}><boxGeometry args={[0.8, 0.5, 0.45]} /><meshStandardMaterial color="#2b2e30" /></mesh>
         </group>
       ))}
       {items.lamps.map((l, i) => (
@@ -239,10 +239,10 @@ function WallFace({ p, side, mats, seed, full, outer }) {
       {items.furn.map((f, i) => <Furniture key={`f${i}`} kind={f.kind} x={f.x} detail={full} />)}
       {items.signs.map((sg, i) => <Sign key={`s${i}`} idx={sg.i} u={sg.u} y={sg.y} />)}
       {p.h > 7 && [3.2, 6.2].map((y) => (
-        <mesh key={`b${y}`} position={[0, y, 0.05]}><boxGeometry args={[len, exterior ? 0.35 : 0.16, 0.1]} /><meshStandardMaterial color="#1b2220" /></mesh>
+        <mesh key={`b${y}`} position={[0, y, 0.05]}><boxGeometry args={[len, exterior ? 0.35 : 0.16, 0.1]} /><meshStandardMaterial color="#1c1f21" /></mesh>
       ))}
-      {!exterior && <mesh position={[0, 0.6, 0.06]}><boxGeometry args={[len, 0.14, 0.12]} /><meshStandardMaterial color="#1b2220" /></mesh>}
-      <mesh position={[0, p.h - 0.2, 0.2]}><boxGeometry args={[len + 0.2, 0.4, 0.45]} /><meshStandardMaterial color="#222a28" roughness={0.9} /></mesh>
+      {!exterior && <mesh position={[0, 0.6, 0.06]}><boxGeometry args={[len, 0.14, 0.12]} /><meshStandardMaterial color="#1c1f21" /></mesh>}
+      <mesh position={[0, p.h - 0.2, 0.2]}><boxGeometry args={[len + 0.2, 0.4, 0.45]} /><meshStandardMaterial color="#232629" roughness={0.9} /></mesh>
     </group>
   );
 }
@@ -286,7 +286,7 @@ function Tiers({ platforms, full }) {
             {full && (
               <mesh position={[p.x, top - 0.05, p.z]}>
                 <boxGeometry args={[p.hx * 2 + 0.25, 0.14, p.hz * 2 + 0.25]} />
-                <meshStandardMaterial color="#1c2523" roughness={0.9} />
+                <meshStandardMaterial color="#1d2124" roughness={0.9} />
               </mesh>
             )}
           </group>
@@ -305,7 +305,7 @@ function CeilingInfra({ half }) {
         <group key={i}>
           <mesh position={[0, 15.4, z]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.16, 0.16, span * 2, 8]} /><meshStandardMaterial color="#444c47" roughness={0.7} /></mesh>
           <mesh position={[0, 15.1, z + 0.6]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.07, 0.07, span * 2, 6]} /><meshStandardMaterial color="#6b3f33" roughness={0.7} /></mesh>
-          {i % 2 === 0 && <mesh position={[0, 15.0, z - 0.8]}><boxGeometry args={[span * 2, 0.5, 0.7]} /><meshStandardMaterial color="#363d39" roughness={0.9} /></mesh>}
+          {i % 2 === 0 && <mesh position={[0, 15.0, z - 0.8]}><boxGeometry args={[span * 2, 0.5, 0.7]} /><meshStandardMaterial color="#373a3c" roughness={0.9} /></mesh>}
         </group>
       ))}
       {[[-span * 0.5, -span * 0.5], [span * 0.5, span * 0.5], [-span * 0.5, span * 0.5]].map(([x, z], i) => (
@@ -329,11 +329,11 @@ function Beams({ half }) {
     <group>
       {list.map((x, i) => (
         <group key={i}>
-          <mesh position={[x, 16.6, 0]}><boxGeometry args={[0.3, 0.4, half * 2]} /><meshStandardMaterial color="#1a201e" roughness={0.9} /></mesh>
+          <mesh position={[x, 16.6, 0]}><boxGeometry args={[0.3, 0.4, half * 2]} /><meshStandardMaterial color="#1a1d20" roughness={0.9} /></mesh>
           {[-0.3, 0.3].map((f) => (
             <group key={f} position={[x + 1.2, 0, half * f]}>
-              <mesh position={[0, 13.6, 0]}><cylinderGeometry args={[0.015, 0.015, 1.8, 4]} /><meshBasicMaterial color="#0d1110" /></mesh>
-              <mesh position={[0, 12.6, 0]}><boxGeometry args={[0.2, 0.9, 0.2]} /><meshStandardMaterial color="#8fb7a0" emissive="#6fa08a" emissiveIntensity={i % 3 === 0 ? 0 : 0.6} /></mesh>
+              <mesh position={[0, 13.6, 0]}><cylinderGeometry args={[0.015, 0.015, 1.8, 4]} /><meshBasicMaterial color="#0d0f11" /></mesh>
+              <mesh position={[0, 12.6, 0]}><boxGeometry args={[0.2, 0.9, 0.2]} /><meshStandardMaterial color="#92a5b4" emissive="#73899c" emissiveIntensity={i % 3 === 0 ? 0 : 0.6} /></mesh>
             </group>
           ))}
           {i % 3 === 1 && <mesh position={[x - 1.5, 8.4, half * 0.1]} rotation={[0.4, 0.3, 0.2]}><dodecahedronGeometry args={[0.6, 0]} /><meshStandardMaterial color="#444b47" flatShading roughness={1} /></mesh>}
@@ -346,7 +346,7 @@ function Beams({ half }) {
         </group>
       ))}
       {[-half * 0.5, 0, half * 0.5].map((z) => (
-        <mesh key={z} position={[0, 11.2, z]}><boxGeometry args={[half * 2, 0.3, 0.3]} /><meshStandardMaterial color="#1a201e" roughness={0.9} /></mesh>
+        <mesh key={z} position={[0, 11.2, z]}><boxGeometry args={[half * 2, 0.3, 0.3]} /><meshStandardMaterial color="#1a1d20" roughness={0.9} /></mesh>
       ))}
     </group>
   );
@@ -358,7 +358,7 @@ function Litter({ half, seed }) {
     const span = half * 0.62;
     const rnd = (k) => (r() * 2 - 1) * span * k;
     return {
-      stains: Array.from({ length: 18 }, () => ({ x: rnd(1), z: rnd(1), s: 1 + r() * 3.2, o: 0.18 + r() * 0.25, c: r() < 0.25 ? '#3a0f0d' : '#0d1311' })),
+      stains: Array.from({ length: 18 }, () => ({ x: rnd(1), z: rnd(1), s: 1 + r() * 3.2, o: 0.18 + r() * 0.25, c: r() < 0.25 ? '#3a0f0d' : '#0d1013' })),
       papers: Array.from({ length: 46 }, () => ({ x: rnd(1), z: rnd(1), a: r() * 6.28, s: 0.25 + r() * 0.2 })),
       rubble: Array.from({ length: 34 }, () => ({ x: rnd(1), z: rnd(1), s: 0.08 + r() * 0.16, a: r() * 6 })),
     };
@@ -411,7 +411,7 @@ function FloorLines({ half }) {
       {dashes.map((z) => (
         <group key={z}>
           <mesh position={[-1.2, 0.023, z]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.22, 1.8]} /><meshBasicMaterial color="#8a3a34" transparent opacity={0.7} depthWrite={false} /></mesh>
-          <mesh position={[1.2, 0.023, z]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.22, 1.8]} /><meshBasicMaterial color="#3f7f58" transparent opacity={0.7} depthWrite={false} /></mesh>
+          <mesh position={[1.2, 0.023, z]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.22, 1.8]} /><meshBasicMaterial color="#44637a" transparent opacity={0.7} depthWrite={false} /></mesh>
         </group>
       ))}
     </group>
@@ -447,7 +447,7 @@ function Wires({ half }) {
       {list.map((w, i) => (
         <mesh key={i} position={[w.x, 10.8 - w.len / 2, w.z]} rotation={[Math.sin(w.a) * 0.12, 0, Math.cos(w.a) * 0.12]}>
           <cylinderGeometry args={[0.025, 0.025, w.len, 4]} />
-          <meshStandardMaterial color="#0d0f0f" />
+          <meshStandardMaterial color="#0d0e0f" />
         </mesh>
       ))}
     </group>
@@ -486,7 +486,7 @@ function Props({ half }) {
       {data.bags.map((b, i) => (
         <mesh key={`b${i}`} position={[b.x, 0.12, b.z]} rotation={[0, b.a, 0]}>
           <sphereGeometry args={[0.28, 6, 5]} />
-          <meshStandardMaterial color="#1a1f1e" roughness={0.6} />
+          <meshStandardMaterial color="#1a1d1f" roughness={0.6} />
         </mesh>
       ))}
     </group>
@@ -512,21 +512,21 @@ function Dust({ half, count }) {
   return (
     <points ref={ref}>
       <bufferGeometry><bufferAttribute attach="attributes-position" array={pos} count={pos.length / 3} itemSize={3} /></bufferGeometry>
-      <pointsMaterial color="#cfd8c8" size={2.2} sizeAttenuation={false} transparent opacity={0.35} depthWrite={false} />
+      <pointsMaterial color="#c9d3d7" size={2.2} sizeAttenuation={false} transparent opacity={0.35} depthWrite={false} />
     </points>
   );
 }
 
 function HospitalDecor({ half, platforms, level = 'full', dust = 260, lightsOn = true }) {
   const mats = useMemo(() => ({
-    steady: new MeshBasicMaterial({ color: '#d6efd9' }),
-    flicker: new MeshBasicMaterial({ color: '#d6efd9' }),
-    dead: new MeshBasicMaterial({ color: '#1a2220' }),
+    steady: new MeshBasicMaterial({ color: '#d8e5ed' }),
+    flicker: new MeshBasicMaterial({ color: '#d8e5ed' }),
+    dead: new MeshBasicMaterial({ color: '#1b1e21' }),
   }), []);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     const on = Math.sin(t * 17) * Math.sin(t * 5.3 + 1) > -0.25 && Math.sin(t * 2.1) > -0.6;
-    mats.flicker.color.set(on ? '#d6efd9' : '#223029');
+    mats.flicker.color.set(on ? '#d8e5ed' : '#232a2f');
   });
   const walls = useMemo(() => (platforms || []).filter((p) => p.kind === 'wall' || p.kind === 'partition'), [platforms]);
   return (
@@ -542,7 +542,7 @@ function HospitalDecor({ half, platforms, level = 'full', dust = 260, lightsOn =
       {level === 'full' && <CeilingInfra half={half} />}
       </StaticMerge>
       {level === 'full' && dust > 0 && <Dust half={half} count={dust} />}
-      {level === 'full' && lightsOn && <pointLight position={[0, 6, 0]} intensity={2.5} distance={40} color="#b7d9c9" />}
+      {level === 'full' && lightsOn && <pointLight position={[0, 6, 0]} intensity={2.5} distance={40} color="#bac9d6" />}
     </group>
   );
 }
