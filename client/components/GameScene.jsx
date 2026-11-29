@@ -1851,14 +1851,14 @@ const PlayerBody = memo(function PlayerBody({ bodyRef, headRef, rig, lod, face, 
           <mesh ref={(el) => { face.current.browL = el; }} position={[-0.07, 0.075, 0.178]}><boxGeometry args={[0.07, 0.015, 0.02]} /><meshBasicMaterial color="#2a2320" /></mesh>
           <mesh ref={(el) => { face.current.browR = el; }} position={[0.07, 0.075, 0.178]}><boxGeometry args={[0.07, 0.015, 0.02]} /><meshBasicMaterial color="#2a2320" /></mesh>
           </group>
-          {wig && <WigPieces />}
-          <group ref={(el) => { lod.current[7] = el; }}><CosmeticPieces slot="head" cosmetics={cosmetics} /></group>
+          {wig && <group userData={{ noFit: true }}><WigPieces /></group>}
+          <group userData={{ noFit: true }} ref={(el) => { lod.current[7] = el; }}><CosmeticPieces slot="head" cosmetics={cosmetics} /></group>
         </group>
         <group ref={(el) => { lod.current[2] = el; }}>
         <mesh position={[0, 0.78, 0]}><boxGeometry args={[0.42, 0.08, 0.32]} /><meshStandardMaterial color="#1b1d29" roughness={0.8} /></mesh>
         <mesh position={[0, 1.38, 0.152]}><boxGeometry args={[0.22, 0.06, 0.01]} /><meshStandardMaterial color="#e4c9a8" roughness={0.7} /></mesh>
         </group>
-        <group ref={(el) => { lod.current[8] = el; }}>
+        <group userData={{ noFit: true }} ref={(el) => { lod.current[8] = el; }}>
           <CosmeticPieces slot="torso" cosmetics={cosmetics} />
           <CosmeticPieces slot="back" cosmetics={cosmetics} />
         </group>
