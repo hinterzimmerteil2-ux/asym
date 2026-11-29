@@ -2350,9 +2350,9 @@ class Room {
       if (v !== undefined) pe.sp = v;
       v = entity.spPub;
       if (v !== undefined) pe.spe = v;
-      v = entity.bossHitHalf ? Math.round(entity.bossHitHalf * 100) / 100 : undefined;
+      v = entity.bossHalf ? Math.round(entity.bossHalf * 100) / 100 : undefined;
       if (v !== undefined) pe.hh = v;
-      v = entity.bossHitH ? Math.round(entity.bossHitH * 100) / 100 : undefined;
+      v = entity.bossH ? Math.round(entity.bossH * 100) / 100 : undefined;
       if (v !== undefined) pe.hv = v;
       v = entity.sig && entity.sig.until > this.clock() ? entity.sig.m : undefined;
       if (v !== undefined) pe.sg = v;

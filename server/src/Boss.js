@@ -139,8 +139,6 @@ function refreshExtents(entity) {
   const cr = entity.crouch ? 1 : 0;
   entity.bossHalf = Math.max(PLAYER_HALF, 2.4 * size - 0.4) * (cr ? CROUCH_W : 1);
   entity.bossH = Math.max(cr ? 1.2 : PLAYER_H, 5.5 * size * (cr ? CROUCH_H : 1));
-  entity.bossHitHalf = Math.max(0.8, 2.2 * size) * (cr ? CROUCH_W : 1);
-  entity.bossHitH = Math.max(2.4, 5.5 * size * (cr ? 0.55 : 1));
 }
 
 function applySize(entity, size) {
@@ -686,7 +684,7 @@ function hurt(room, owner, win, now) {
     radius = win.card.hitRadius || 0.8;
     dmg = DMG_CARD;
   } else return;
-  if (Math.hypot(px - boss.x, pz - boss.z) > radius + (boss.bossHitHalf || 1)) return;
+  if (Math.hypot(px - boss.x, pz - boss.z) > radius + (boss.bossHalf || 1)) return;
   boss.hp = Math.max(0, boss.hp - dmg);
   for (const [id, e] of Object.entries(room.gameState.entities)) if (e === owner) room.award(id, 1, 'Golpe al Jefe');
   loseSp(boss, SP_HIT, 'golpe');

@@ -12,7 +12,9 @@ const TW = {
   sitRadius: 3.2,
   skillDmg: 35,
   bossDps: 40,
-  bossRadius: 5,
+  bossReach: 1.8,
+  skillReachMin: 2,
+  box: { laser: { half: 1.25, height: 1.85 }, rifle: { half: 0.95, height: 2.4 } },
   placeDist: 3,
   muzzle: 1.4,
   pitchMax: 0.75,
@@ -186,6 +188,17 @@ function center(f) {
   return { x: f.e.x, y: (f.e.y || 0) + 0.9 * sz, z: f.e.z, r: 1.4 * sz };
 }
 
+function boxOf(t) {
+  return TW.box[t.type] || TW.box.rifle;
+}
+
+function boxGap(t, e) {
+  const b = boxOf(t);
+  const ex = Hitbox.extentOf(e);
+  const reach = b.half + ex.half;
+  return Math.max(Math.max(0, Math.abs(t.x - e.x) - reach), Math.max(0, Math.abs(t.z - e.z) - reach));
+}
+
 function damage(room, t, amount, now) {
   t.hp -= amount;
   t.lastHit = now;
@@ -302,7 +315,7 @@ function fire(room, playerId, now) {
 function onCuratorSkill(room, entity, skill, now) {
   const reach = (skill && (skill.radius || 0)) + ((skill && skill.reach) || 0) + 1.5;
   for (const t of list(room).slice()) {
-    if (Math.hypot(t.x - entity.x, t.z - entity.z) <= Math.max(3.5, reach)) damage(room, t, TW.skillDmg, now);
+    if (boxGap(t, entity) <= Math.max(TW.skillReachMin, reach - 1.5)) damage(room, t, TW.skillDmg, now);
   }
 }
 
@@ -389,7 +402,7 @@ function tick(room, now) {
       t.reloadUntil = 0;
     }
     for (const f of enemies(room)) {
-      if (f.boss && Math.hypot(f.e.x - t.x, f.e.z - t.z) <= TW.bossRadius) damage(room, t, TW.bossDps * dt, now);
+      if (f.boss && boxGap(t, f.e) <= TW.bossReach) damage(room, t, TW.bossDps * dt, now);
     }
   }
 }
@@ -398,7 +411,7 @@ function view(room, now) {
   const arr = list(room);
   if (!arr.length) return undefined;
   return arr.map((t) => ({
-    id: t.id, type: t.type, owner: t.owner, x: t.x, y: t.y, z: t.z, hp: Math.ceil(t.hp), hpMax: Math.round(t.hpMax),
+    id: t.id, type: t.type, owner: t.owner, x: t.x, y: t.y, z: t.z, hp: Math.ceil(t.hp), hpMax: Math.round(t.hpMax), hb: boxOf(t).half, hv: boxOf(t).height,
     mods: t.mods, need: t.need, prog: t.started ? Math.min(1, t.prog / (TW[t.type].buildMs / t.need)) : 0, seat: t.seat, carrier: t.carrier,
     ax: t.ax, ay: t.ay, az: t.az, pitch: t.pitch, proj: t.proj ? { x: t.proj.x, y: t.proj.y, z: t.proj.z } : undefined, charge: t.charging ? Math.max(0, Math.min(1, 1 - (t.charging - now) / TW.laser.chargeMs)) : 0,
     cd: Math.max(0, t.nextShot - now), ammo: t.ammo, reload: t.reloadUntil > now ? Math.max(0, t.reloadUntil - now) : 0,

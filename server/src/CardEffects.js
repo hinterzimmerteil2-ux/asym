@@ -81,7 +81,7 @@ function tigerLand(room, playerId, entity, now) {
     if (!(other.isAsymRole || other.isBoss)) continue;
     const target = room.gameState.entities[otherId];
     if (!target || target.down || target.gone || target.corpse) continue;
-    if (Math.hypot(target.x - entity.x, target.z - entity.z) > t.radius + (target.bossHitHalf || 0) || Math.abs((target.y || 0) - (entity.y || 0)) > 2.2) continue;
+    if (Math.hypot(target.x - entity.x, target.z - entity.z) > t.radius + (target.bossHalf || 0) || Math.abs((target.y || 0) - (entity.y || 0)) > 2.2) continue;
     room.ragdoll(otherId, target, card.durationMs, now);
     const away = Math.hypot(target.x - entity.x, target.z - entity.z) || 1;
     Status.push(target, (target.x - entity.x) / away, (target.z - entity.z) / away, 6, 400, now);

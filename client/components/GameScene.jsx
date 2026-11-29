@@ -1,9 +1,9 @@
 'use client';
 
-import { useRef, useEffect, useState, useMemo, memo, Suspense } from 'react';
+import { useRef, useEffect, useLayoutEffect, useState, useMemo, memo, Suspense } from 'react';
 import { useGLTF, useAnimations } from '@react-three/drei';
 import { Canvas, useFrame, useThree, extend } from '@react-three/fiber';
-import { Raycaster, Shape, Path, ShapeGeometry, BoxGeometry, BufferGeometry, Float32BufferAttribute, EdgesGeometry, MeshLambertMaterial, MeshStandardMaterial, Vector3, Matrix4, Quaternion, Euler, TextureLoader, DoubleSide, SRGBColorSpace, Color } from 'three';
+import { Raycaster, Shape, Path, ShapeGeometry, BoxGeometry, BufferGeometry, Float32BufferAttribute, EdgesGeometry, Box3, MeshLambertMaterial, MeshStandardMaterial, Vector3, Matrix4, Quaternion, Euler, TextureLoader, DoubleSide, SRGBColorSpace, Color } from 'three';
 import { itemOf } from '../lib/cosmetics';
 import { MC_AIM, FACING, LOBBY_THEME_LIST, lobbyThemeStore } from '../lib/sceneApi';
 import { getTexture, setTextureQuality } from '../lib/textures';
@@ -698,7 +698,7 @@ function JeffreyBody({ poseRef }) {
   });
   return (
     <group ref={pivot} position={[0, JEFFREY_HIP + 0.45, -2.6]}>
-      <group ref={root} scale={JEFFREY_SCALE} position={[0, -JEFFREY_HIP, 0]}><primitive object={scene} /></group>
+      <group ref={root} userData={{ jeffrey: 1 }} scale={JEFFREY_SCALE} position={[0, -JEFFREY_HIP, 0]}><primitive object={scene} /></group>
     </group>
   );
 }
@@ -944,17 +944,48 @@ function BossFx({ e, yawRef }) {
   );
 }
 
-function BossCube({ e }) {
+function BossCube({ e, pid }) {
   const ref = useRef();
   const body = useRef();
   const pose = useRef({ fx: null, mv: 0, cr: 0, spd: 0, screen: null });
   const last = useRef({ x: e.x, z: e.z, yaw: 0, bt: undefined, scr: null });
   const yawRef = useRef(0);
+  const fitG = useRef();
+  const fit = useRef({ done: false, box: new Box3(), half: null, h: null });
   const size = e.size || 1;
+  useApparent(pid, body);
   useFrame((_, delta) => {
     const g = ref.current;
     if (!g) return;
     g.visible = !e.invis;
+    const F = fit.current;
+    const fg = fitG.current;
+    if (fg) {
+      let jf = null;
+      fg.traverse((o) => { if (o.userData.jeffrey) jf = o; });
+      if (jf) {
+        const bb = bossBox(e);
+        if (!e.cr || F.half === null) { F.half = bb.half; F.h = bb.h; }
+        if (!e.cr && pose.current.cr < 0.05) {
+          const b = localBounds(jf, fg, F.box);
+          const sy = b.max.y - b.min.y;
+          if (sy > 0.5) {
+            if (!F.done) { F.sy = sy; F.miny = b.min.y; F.cx = (b.min.x + b.max.x) / 2; F.cz = (b.min.z + b.max.z) / 2; F.done = true; }
+            const a = Math.min(1, delta * 3);
+            F.sy += (sy - F.sy) * a;
+            F.miny += (b.min.y - F.miny) * a;
+            F.cx += ((b.min.x + b.max.x) / 2 - F.cx) * a;
+            F.cz += ((b.min.z + b.max.z) / 2 - F.cz) * a;
+          }
+        }
+        if (F.done) {
+          const k = Math.max(0.3, Math.min(3, F.h / size / F.sy));
+          fg.scale.setScalar(k);
+          fg.position.set(-F.cx * k, -F.miny * k, -F.cz * k);
+          if (body.current) body.current.userData.boneScale = k;
+        }
+      }
+    }
     const k = Math.min(1, delta * 12);
     g.position.x += (e.x - g.position.x) * k;
     g.position.y += ((e.y || 0) - g.position.y) * k;
@@ -996,9 +1027,11 @@ function BossCube({ e }) {
     <>
       <group ref={ref} position={[e.x, e.y || 0, e.z]} scale={size} visible={!e.bhold}>
         <group ref={body}>
-          <Suspense fallback={<FallbackCube />}>
-            <JeffreyBody poseRef={pose} />
-          </Suspense>
+          <group ref={fitG}>
+            <Suspense fallback={<FallbackCube />}>
+              <JeffreyBody poseRef={pose} />
+            </Suspense>
+          </group>
         </group>
       </group>
       {!e.bhold && <BossFx e={e} yawRef={yawRef} />}
@@ -1388,6 +1421,7 @@ function Tower({ t, me }) {
   const frac = Math.min(1, (t.mods + t.prog) / t.need);
   const dim = TOWER_IMG[t.type];
   const sc = done ? 1 : 0.35 + 0.65 * frac;
+  const hb = t.hb ?? dim.w / 2;
   const col = t.type === 'laser' ? '#ff8a3a' : '#7dff5a';
   useFrame(({ camera }) => {
     if (sprite.current) sprite.current.quaternion.copy(camera.quaternion);
@@ -1397,7 +1431,7 @@ function Tower({ t, me }) {
   const maxF = Math.max(0, Math.min(1, t.hpMax / 280));
   return (
     <group position={[t.x, t.y, t.z]}>
-      <mesh position={[0, 0.15, 0]}><cylinderGeometry args={[1.0, 1.15, 0.3, 20]} /><meshStandardMaterial color="#20232b" emissive={col} emissiveIntensity={done ? 0.5 : 0.12} /></mesh>
+      <mesh position={[0, 0.15, 0]}><cylinderGeometry args={[Math.min(1.0, hb), Math.min(1.15, hb), 0.3, 20]} /><meshStandardMaterial color="#20232b" emissive={col} emissiveIntensity={done ? 0.5 : 0.12} /></mesh>
       <mesh position={[0, 0.34, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.75, 0.9, 32]} /><meshBasicMaterial color={col} transparent opacity={done ? 0.9 : 0.35} side={DoubleSide} /></mesh>
       <group ref={sprite} position={[0, 0.3 + (dim.h * sc) / 2, 0]}>
         <mesh scale={[dim.w * sc, dim.h * sc, 1]}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={tex} transparent alphaTest={0.05} side={DoubleSide} color={done ? '#ffffff' : '#9a9aa2'} /></mesh>
@@ -1423,8 +1457,8 @@ function TowersLayer({ towers, me, hitboxes }) {
       <Tower t={t} me={me} />
       {hitboxes?.on && (
         <group position={[t.x, t.y, t.z]}>
-          <mesh position={[0, 1.4, 0]}><boxGeometry args={[2.2, 2.8, 2.2]} /><meshBasicMaterial color="#ff3030" transparent opacity={hitboxes.opacity ?? 0.25} depthWrite={false} /></mesh>
-          <mesh position={[0, 1.4, 0]}><boxGeometry args={[2.2, 2.8, 2.2]} /><meshBasicMaterial color="#ff3030" wireframe /></mesh>
+          <mesh position={[0, (t.hv ?? 2.4) / 2, 0]}><boxGeometry args={[(t.hb ?? 0.95) * 2, t.hv ?? 2.4, (t.hb ?? 0.95) * 2]} /><meshBasicMaterial color="#ff3030" transparent opacity={hitboxes.opacity ?? 0.25} depthWrite={false} /></mesh>
+          <mesh position={[0, (t.hv ?? 2.4) / 2, 0]}><boxGeometry args={[(t.hb ?? 0.95) * 2, t.hv ?? 2.4, (t.hb ?? 0.95) * 2]} /><meshBasicMaterial color="#ff3030" wireframe /></mesh>
         </group>
       )}
       {t.seat && t.mods >= t.need && <TowerBeam t={t} me={me} />}
@@ -1801,9 +1835,9 @@ const MoodFx = memo(function MoodFx({ mood }) {
 const PlayerBody = memo(function PlayerBody({ bodyRef, headRef, rig, lod, face, color, cosmetics, isCurator, wig, wpn, bar, held, holdRef, psd, psa, psr, psf }) {
   return (
     <group ref={bodyRef}>
-        {psd && <group position={[0.9, 0.1, -1.1]}><StarSpirit act={psa || 0} ready={Boolean(psr)} form={Boolean(psf)} /></group>}
-        {wpn && <RifleBayonet live />}
-        {bar && <ShieldDisc />}
+        {psd && <group userData={{ noFit: true }} position={[0.9, 0.1, -1.1]}><StarSpirit act={psa || 0} ready={Boolean(psr)} form={Boolean(psf)} /></group>}
+        {wpn && <group userData={{ noFit: true }}><RifleBayonet live /></group>}
+        {bar && <group userData={{ noFit: true }}><ShieldDisc /></group>}
         <mesh position={[0, 1.09, 0]}><boxGeometry args={[0.4, 0.74, 0.3]} /><meshStandardMaterial color={color} roughness={0.6} /></mesh>
         <group ref={headRef} position={[0, 1.6, 0]}>
           <mesh><cylinderGeometry args={[0.18, 0.18, 0.34, 14]} /><meshStandardMaterial color={SKIN} roughness={0.6} /></mesh>
@@ -1831,11 +1865,13 @@ const PlayerBody = memo(function PlayerBody({ bodyRef, headRef, rig, lod, face, 
         {[['armL', -0.275, 1.44, SKIN], ['armR', 0.275, 1.44, SKIN], ['legL', -0.105, 0.72, '#3a3d52'], ['legR', 0.105, 0.72, '#3a3d52']].map(([key, px, py, col]) => (
           <group key={key} ref={(el) => { rig.current[key] = el; }} position={[px, py, 0]}>
             <mesh position={[0, key.startsWith('leg') ? -0.35 : -0.355, 0]}><boxGeometry args={key.startsWith('leg') ? [0.19, 0.74, 0.24] : [0.17, 0.73, 0.2]} /><meshStandardMaterial color={col} roughness={0.6} /></mesh>
-            {key === 'armR' && isCurator && <HerbStaff />}
+            {key === 'armR' && isCurator && <group userData={{ noFit: true }}><HerbStaff /></group>}
           </group>
         ))}
-        <HeldItem held={held} />
-        <StateHeld holdRef={holdRef} />
+        <group userData={{ noFit: true }}>
+          <HeldItem held={held} />
+          <StateHeld holdRef={holdRef} />
+        </group>
       </group>
   );
 });
@@ -1857,6 +1893,7 @@ function PlayerCapsule({ playerId, entityState, color, isMe, isCurator, stunned,
   const rig = useRef({});
   const headRef = useRef();
   const face = useRef({});
+  useApparent(playerId, bodyRef);
   const emo = useRef({ id: null, start: 0 });
   const walk = useRef({ fly: 0, slide: 0, rel: 0, phase: 0, amp: 0, px: entityState.x, pz: entityState.z, py: entityState.y, air: 0, t: 0 });
   const targetPos = useRef([entityState.x, entityState.y, entityState.z]);
@@ -3030,12 +3067,115 @@ function SelfDamageObject({ position, near, active, kind }) {
   );
 }
 
+const _lbMat = new Matrix4();
+const _lbInv = new Matrix4();
+const _lbBox = new Box3();
+
+const BONE_PAD = 0.3;
+const _lbP = new Vector3();
+const _lbQ = new Vector3();
+
+function walkBounds(o, inv, out, pad) {
+  if (o.visible === false || o.userData.noFit) return;
+  if (o.isBone) {
+    _lbP.setFromMatrixPosition(o.matrixWorld).applyMatrix4(inv);
+    out.expandByPoint(_lbQ.copy(_lbP).addScalar(pad));
+    out.expandByPoint(_lbQ.copy(_lbP).addScalar(-pad));
+  } else if (o.isMesh && !o.isSkinnedMesh && o.geometry) {
+    let bb = o.geometry.boundingBox;
+    if (!bb) {
+      o.geometry.computeBoundingBox();
+      bb = o.geometry.boundingBox;
+    }
+    if (bb) {
+      _lbMat.multiplyMatrices(inv, o.matrixWorld);
+      out.union(_lbBox.copy(bb).applyMatrix4(_lbMat));
+    }
+  }
+  for (const c of o.children) walkBounds(c, inv, out, pad);
+}
+
+function localBounds(root, ref, out) {
+  ref.updateWorldMatrix(true, true);
+  _lbInv.copy(ref.matrixWorld).invert();
+  out.makeEmpty();
+  walkBounds(root, _lbInv, out, BONE_PAD * (ref.userData.boneScale || 1));
+  return out;
+}
+
+function FitBox({ half, height, children }) {
+  const ref = useRef();
+  useLayoutEffect(() => {
+    const g = ref.current;
+    if (!g) return;
+    const b = localBounds(g, g, new Box3());
+    if (b.isEmpty()) return;
+    const w = b.max.x - b.min.x;
+    const d = b.max.z - b.min.z;
+    const h = b.max.y - b.min.y;
+    if (w < 1e-4 || d < 1e-4 || h < 1e-4) return;
+    const sx = (half * 2) / w;
+    const sy = height / h;
+    const sz = (half * 2) / d;
+    g.scale.set(sx, sy, sz);
+    g.position.set(-((b.min.x + b.max.x) / 2) * sx, -b.min.y * sy, -((b.min.z + b.max.z) / 2) * sz);
+  }, [half, height]);
+  return <group ref={ref}>{children}</group>;
+}
+
+const APPARENT = new Map();
+const _apB = new Box3();
+const _apC = new Vector3();
+const _apS = new Vector3();
+const _apZ = new Vector3();
+
+function useApparent(id, bodyRef) {
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return undefined;
+    APPARENT.set(id, body);
+    return () => { if (APPARENT.get(id) === body) APPARENT.delete(id); };
+  }, [id]);
+}
+
+function ApparentCylinder({ id, opacity }) {
+  const ref = useRef();
+  useFrame(() => {
+    const g = ref.current;
+    if (!g) return;
+    const body = APPARENT.get(id);
+    if (!body) { g.visible = false; return; }
+    localBounds(body, body, _apB);
+    if (_apB.isEmpty()) { g.visible = false; return; }
+    body.getWorldScale(_apS);
+    _apB.getCenter(_apC);
+    _apB.getSize(_apZ);
+    body.localToWorld(_apC);
+    g.visible = true;
+    g.position.copy(_apC);
+    const r = Math.hypot(_apZ.x * _apS.x, _apZ.z * _apS.z) / 2;
+    g.scale.set(r, _apZ.y * _apS.y, r);
+  });
+  return (
+    <group ref={ref} visible={false}>
+      <mesh>
+        <cylinderGeometry args={[1, 1, 1, 28, 1, false]} />
+        <meshBasicMaterial color="#9aa3ad" transparent opacity={Math.min(0.5, (opacity ?? 0.25) * 0.8)} depthWrite={false} side={DoubleSide} />
+      </mesh>
+      <mesh>
+        <cylinderGeometry args={[1, 1, 1, 28, 1, true]} />
+        <meshBasicMaterial color="#c3cad1" wireframe transparent opacity={0.7} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
 function CollisionObjectMesh({ type, radius }) {
   switch (type) {
     case 'gurney':
       return (
         <group>
-          <mesh position={[0, 0.5, 0]} rotation={[0, 0.15, 0]}>
+          <mesh position={[0, 0.5, 0]}>
             <boxGeometry args={[radius * 2, 0.15, radius * 1.7]} />
             <meshStandardMaterial color={COLOR_METAL} roughness={0.6} metalness={0.5} />
           </mesh>
@@ -3047,7 +3187,7 @@ function CollisionObjectMesh({ type, radius }) {
       );
     case 'shelf':
       return (
-        <group rotation={[0, -0.1, 0]}>
+        <group>
           <mesh position={[0, radius * 0.9, 0]}>
             <boxGeometry args={[radius * 1.95, radius * 1.8, radius * 1.5]} />
             <meshStandardMaterial color={COLOR_METAL} roughness={0.7} metalness={0.3} />
@@ -3062,7 +3202,7 @@ function CollisionObjectMesh({ type, radius }) {
       );
     case 'cart':
       return (
-        <group rotation={[0, 0.3, 0]}>
+        <group>
           <mesh position={[0, radius * 0.9, 0]}>
             <boxGeometry args={[radius * 1.9, radius * 1.6, radius * 1.5]} />
             <meshStandardMaterial color={COLOR_METAL} roughness={0.5} metalness={0.6} />
@@ -3881,7 +4021,9 @@ function StunHalo() {
 function CollisionObject({ obj }) {
   return (
     <group position={[obj.x, 0, obj.z]}>
-      <CollisionObjectMesh type={obj.type} radius={obj.radius} />
+      <FitBox half={obj.radius} height={obj.height || 1.2}>
+        <CollisionObjectMesh type={obj.type} radius={obj.radius} />
+      </FitBox>
     </group>
   );
 }
@@ -4742,6 +4884,7 @@ function Hitboxes({ entities, myPlayerId, collisionObjects, selfDamageObjects, z
       ))}
       {Object.entries(entities || {}).filter(([, entity]) => !entity.corpse && !entity.gone).map(([id, entity]) => (
         <group key={id}>
+          <ApparentCylinder id={id} opacity={opacity} />
           <SquareFrame x={entity.x} z={entity.z} y={entity.y + (entity.boss ? bossBox(entity).h : cfg.height) / 2} half={entity.boss ? bossBox(entity).half : cfg.half} hy={(entity.boss ? bossBox(entity).h : cfg.height) / 2} color="#e0555f" opacity={opacity} />
         </group>
       ))}
@@ -4988,7 +5131,7 @@ export default function GameScene({
               ragdoll={false}
               cosmetics={player.cosmetics}
             />}
-            {entityState.boss ? <BossCube e={entityState} /> : <PlayerCapsule
+            {entityState.boss ? <BossCube e={entityState} pid={playerId} /> : <PlayerCapsule
               playerId={playerId}
               entityState={entityState}
               color={color}

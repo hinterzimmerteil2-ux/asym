@@ -252,7 +252,7 @@ function rayFoes(room, e, nx, nz, ny, range, width) {
     const along = rx * nx + rz * nz;
     if (along <= 0 || along > range + w) return false;
     if (Math.abs(rx * nz - rz * nx) > w) return false;
-    const th = f.e.bossHitH ? f.e.bossHitH / 2 : 0.9;
+    const th = f.e.bossH ? f.e.bossH / 2 : 0.9;
     const cy = (f.e.y || 0) + th;
     return Math.abs(cy - (oy + ny * along)) <= w + th - 0.6;
   });
