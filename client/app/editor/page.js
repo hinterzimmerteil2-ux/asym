@@ -7,6 +7,7 @@ import Link from 'next/link';
 import SkillsEditor from '../../components/SkillsEditor';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import { EdgesGeometry, BoxGeometry } from 'three';
 
 const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3001';
 
@@ -112,7 +113,22 @@ function PlatformMesh({ p, onPick, selected, MAP_HALF }) {
   );
 }
 
-function Preview3D({ platforms, collisionObjects, selfDamageObjects, onGround, onPick, selectedId, MAP_HALF }) {
+const HITBOX_COLOR = '#e0555f';
+const MODULE_HALF = 1.2;
+const MODULE_HEIGHT = 1.8;
+
+function HitBox({ x, z, half, height }) {
+  const edges = useMemo(() => new EdgesGeometry(new BoxGeometry(half * 2, height, half * 2)), [half, height]);
+  return (
+    <group position={[x, height / 2, z]}>
+      <mesh><boxGeometry args={[half * 2, height, half * 2]} /><meshBasicMaterial color={HITBOX_COLOR} transparent opacity={0.18} depthWrite={false} /></mesh>
+      <lineSegments geometry={edges}><lineBasicMaterial color={HITBOX_COLOR} /></lineSegments>
+    </group>
+  );
+}
+
+function Preview3D({ platforms, collisionObjects, selfDamageObjects, onGround, onPick, selectedId, MAP_HALF, showHitboxes }) {
+  const floor = useMemo(() => getTexture('tile', MAP_HALF / 2, MAP_HALF / 2), [MAP_HALF]);
   return (
     <Canvas camera={{ position: [0, 70, 80], fov: 50 }} style={{ width: CANVAS_SIZE, height: 380, background: '#0f161b', borderRadius: 2 }}>
       <ambientLight intensity={0.7} />
@@ -120,25 +136,34 @@ function Preview3D({ platforms, collisionObjects, selfDamageObjects, onGround, o
       <OrbitControls makeDefault maxPolarAngle={Math.PI / 2.05} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} onClick={(e) => { if (e.delta > 4) return; e.stopPropagation(); onGround(e.point.x / MAP_HALF, e.point.z / MAP_HALF); }}>
         <planeGeometry args={[MAP_HALF * 2, MAP_HALF * 2]} />
-        <meshStandardMaterial color="#d9d5c7" />
+        <meshStandardMaterial map={floor} />
       </mesh>
-      <gridHelper args={[MAP_HALF * 2, 24, '#5468ff', '#b8b4a6']} position={[0, 0.02, 0]} />
-      <mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.8, 0.8, 0.6, 12]} /><meshBasicMaterial color="#5468ff" /></mesh>
+      <gridHelper args={[MAP_HALF * 2, 24, '#4f9fd8', '#5f6c74']} position={[0, 0.02, 0]} />
+      <mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.8, 0.8, 0.6, 12]} /><meshBasicMaterial color="#4f9fd8" /></mesh>
       {platforms.map((p) => <PlatformMesh key={p.id} p={p} onPick={onPick} selected={p.id === selectedId} MAP_HALF={MAP_HALF} />)}
       {collisionObjects.map((o) => {
         const h = OBJECT_HEIGHTS[o.type] || 1.2;
+        const r = o.radiusFrac * REF_HALF;
+        const x = o.xFrac * MAP_HALF;
+        const z = o.zFrac * MAP_HALF;
         return (
-          <mesh key={o.id} position={[o.xFrac * MAP_HALF, h / 2, o.zFrac * MAP_HALF]}>
-            <cylinderGeometry args={[o.radiusFrac * REF_HALF, o.radiusFrac * REF_HALF, h, 12]} />
-            <meshStandardMaterial color={TYPE_COLORS[o.type] || '#888'} />
-          </mesh>
+          <group key={o.id}>
+            <mesh position={[x, h / 2, z]}>
+              <boxGeometry args={[r * 2, h, r * 2]} />
+              <meshStandardMaterial color={TYPE_COLORS[o.type] || '#888'} />
+            </mesh>
+            {showHitboxes && <HitBox x={x} z={z} half={r} height={h} />}
+          </group>
         );
       })}
       {selfDamageObjects.map((o) => (
-        <mesh key={o.id} position={[o.xFrac * MAP_HALF, 0.6, o.zFrac * MAP_HALF]}>
-          <sphereGeometry args={[0.6, 12, 12]} />
-          <meshStandardMaterial color="#e0503c" emissive="#e0503c" emissiveIntensity={0.4} />
-        </mesh>
+        <group key={o.id}>
+          <mesh position={[o.xFrac * MAP_HALF, 0.6, o.zFrac * MAP_HALF]}>
+            <sphereGeometry args={[0.6, 12, 12]} />
+            <meshStandardMaterial color="#e0503c" emissive="#e0503c" emissiveIntensity={0.4} />
+          </mesh>
+          {showHitboxes && <HitBox x={o.xFrac * MAP_HALF} z={o.zFrac * MAP_HALF} half={MODULE_HALF} height={MODULE_HEIGHT} />}
+        </group>
       ))}
     </Canvas>
   );
@@ -240,6 +265,7 @@ export default function MapEditorPage() {
   const [buildH, setBuildH] = useState(1.6);
   const [buildSize, setBuildSize] = useState(3);
   const [snap, setSnap] = useState(0.5);
+  const [showHitboxes, setShowHitboxes] = useState(true);
   const [allowOverlap, setAllowOverlap] = useState(false);
   const [prefabKey, setPrefabKey] = useState('cama');
   const [prefabRot, setPrefabRot] = useState(false);
@@ -678,6 +704,9 @@ export default function MapEditorPage() {
               </select>
             </label>
             <label style={styles.countLine}>
+              <input type="checkbox" checked={showHitboxes} onChange={(e) => setShowHitboxes(e.target.checked)} /> Ver hitboxes en la vista 3D
+            </label>
+            <label style={styles.countLine}>
               <input type="checkbox" checked={allowOverlap} onChange={(e) => setAllowOverlap(e.target.checked)} /> Permitir Módulos juntos o solapados
             </label>
           </div>
@@ -792,7 +821,7 @@ export default function MapEditorPage() {
                     <option value="collapse">Se cae un bloque o rampa</option>
                     <option value="appear">Aparece un bloque o rampa</option>
                   </select>
-                  <span style={{ fontSize: 11 }}>a los {e.startSec}s</span>
+                  <span style={{ fontSize: 11 }}>empieza en el segundo {e.startSec}</span>
                   <button style={{ fontSize: 11, marginLeft: 'auto' }} onClick={() => setMapEvents((prev) => prev.filter((q) => q.id !== e.id))}>✕</button>
                 </div>
                 {e.id === selEvent && (() => {
@@ -963,15 +992,15 @@ export default function MapEditorPage() {
 
             {/* Ejes centrales, más marcados, referencia visual del centro
                 del área (donde spawnea el Curador en el juego real) */}
-            <line x1={CANVAS_HALF} y1={0} x2={CANVAS_HALF} y2={CANVAS_SIZE} stroke="#5468ff" strokeWidth={1.5} strokeDasharray="4 4" />
-            <line x1={0} y1={CANVAS_HALF} x2={CANVAS_SIZE} y2={CANVAS_HALF} stroke="#5468ff" strokeWidth={1.5} strokeDasharray="4 4" />
-            <circle cx={CANVAS_HALF} cy={CANVAS_HALF} r={5} fill="#5468ff" />
-            <text x={CANVAS_HALF + 8} y={CANVAS_HALF - 8} fontSize={11} fill="#5468ff">
+            <line x1={CANVAS_HALF} y1={0} x2={CANVAS_HALF} y2={CANVAS_SIZE} stroke="#4f9fd8" strokeWidth={1.5} strokeDasharray="4 4" />
+            <line x1={0} y1={CANVAS_HALF} x2={CANVAS_SIZE} y2={CANVAS_HALF} stroke="#4f9fd8" strokeWidth={1.5} strokeDasharray="4 4" />
+            <circle cx={CANVAS_HALF} cy={CANVAS_HALF} r={5} fill="#4f9fd8" />
+            <text x={CANVAS_HALF + 8} y={CANVAS_HALF - 8} fontSize={11} fill="#4f9fd8">
               Centro (spawn Curador)
             </text>
 
             {mapEvents.filter((e) => e.id === selEvent && e.kind === 'blackout' && e.rFrac > 0).map((e) => (
-              <circle key={e.id} cx={e.xFrac * CANVAS_HALF + CANVAS_HALF} cy={e.zFrac * CANVAS_HALF + CANVAS_HALF} r={e.rFrac * CANVAS_HALF} fill="#1b1f4a" fillOpacity={0.22} stroke="#5468ff" strokeDasharray="6 4" />
+              <circle key={e.id} cx={e.xFrac * CANVAS_HALF + CANVAS_HALF} cy={e.zFrac * CANVAS_HALF + CANVAS_HALF} r={e.rFrac * CANVAS_HALF} fill="#0f161b" fillOpacity={0.22} stroke="#4f9fd8" strokeDasharray="6 4" />
             ))}
 
             {platforms.map((p) => {
@@ -1022,7 +1051,7 @@ export default function MapEditorPage() {
                   onContextMenu={(e) => { e.preventDefault(); handleRemove(o.id, e); }}
                   style={{ cursor: 'grab' }}
                 >
-                  <circle r={10} fill={inConflict ? '#f2c14e' : '#e0503c'} stroke={inConflict ? '#e0503c' : '#fff'} strokeWidth={inConflict ? 3 : 2} />
+                  <rect x={-Math.max(6, (1.2 / MAP_HALF) * CANVAS_HALF)} y={-Math.max(6, (1.2 / MAP_HALF) * CANVAS_HALF)} width={Math.max(6, (1.2 / MAP_HALF) * CANVAS_HALF) * 2} height={Math.max(6, (1.2 / MAP_HALF) * CANVAS_HALF) * 2} fill={inConflict ? '#f2c14e' : '#e0503c'} stroke={inConflict ? '#e0503c' : '#fff'} strokeWidth={inConflict ? 3 : 2} />
                   <text x={14} y={4} fontSize={10} fill="#3d4a42">{o.id}</text>
                   <text
                     x={-4} y={4} fontSize={11} fill="#fff"
@@ -1047,8 +1076,11 @@ export default function MapEditorPage() {
                   onContextMenu={(e) => { e.preventDefault(); handleRemove(o.id, e); }}
                   style={{ cursor: 'grab' }}
                 >
-                  <circle
-                    r={Math.max(pixelRadius, 8)}
+                  <rect
+                    x={-Math.max(pixelRadius, 8)}
+                    y={-Math.max(pixelRadius, 8)}
+                    width={Math.max(pixelRadius, 8) * 2}
+                    height={Math.max(pixelRadius, 8) * 2}
                     fill={TYPE_COLORS[o.type]}
                     stroke={inConflict ? '#f2c14e' : '#fff'}
                     strokeWidth={inConflict ? 4 : 2}
@@ -1060,7 +1092,7 @@ export default function MapEditorPage() {
             })}
           </svg>
           <p style={styles.canvasCaption}>Vista 3D: arrastra para girar, rueda para acercar y haz clic en el suelo para colocar la herramienta elegida.</p>
-          <Preview3D platforms={platforms} collisionObjects={collisionObjects} selfDamageObjects={selfDamageObjects} onGround={placeAt} onPick={selectedTool === 'edit' ? setSelectedId : null} selectedId={selectedId} MAP_HALF={MAP_HALF} />
+          <Preview3D showHitboxes={showHitboxes} platforms={platforms} collisionObjects={collisionObjects} selfDamageObjects={selfDamageObjects} onGround={placeAt} onPick={selectedTool === 'edit' ? setSelectedId : null} selectedId={selectedId} MAP_HALF={MAP_HALF} />
           <p style={styles.canvasCaption}>
             El lienzo representa el área de partida completa (MATCH_AREA). Las posiciones
             se guardan como fracción del centro, no en unidades fijas, el mismo layout
