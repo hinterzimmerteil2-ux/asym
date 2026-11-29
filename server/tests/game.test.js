@@ -3111,3 +3111,37 @@ test('Oi: uso activo retrocede, gasta 8 Flojera y 2 ojos, cd 1.8 s y tope de 12 
   assert.strictEqual(Oi.blocked(e.a, t0), 'Máximo 12 por minuto');
   assert.strictEqual(Oi.blocked(e.a, t0 + 61000), null);
 });
+
+test('los bots del lobby se mueven, bailan y juegan a la mancha en lugar de quedarse quietos', () => {
+  const realNow = Date.now;
+  const clock = { t: realNow() };
+  Date.now = () => clock.t;
+  try {
+    const room = new Room('lobby-vivo');
+    room.addPlayer('h', { readyState: 1, send() {} }, 'H');
+    for (let i = 0; i < 4; i++) room.addBot('h');
+    const bots = [...room.players.keys()].filter((id) => id.startsWith('bot'));
+    const ents = room.gameState.entities;
+    const walked = Object.fromEntries(bots.map((id) => [id, 0]));
+    const last = Object.fromEntries(bots.map((id) => [id, { x: ents[id].x, z: ents[id].z }]));
+    let emotes = 0;
+    let tagged = false;
+    for (let i = 0; i < 1200; i++) {
+      clock.t += 50;
+      room.tick();
+      for (const id of bots) {
+        const e = ents[id];
+        walked[id] += Math.hypot(e.x - last[id].x, e.z - last[id].z);
+        last[id] = { x: e.x, z: e.z };
+        if (e.emote && e.emote.until - clock.t > 0 && e.emote.until - clock.t >= 1300) emotes++;
+      }
+      if (room.lobbyTag) tagged = true;
+    }
+    assert.ok(Object.values(walked).filter((d) => d > 20).length >= 3);
+    assert.ok(emotes > 0);
+    assert.ok(tagged);
+    for (const id of bots) assert.ok(Math.abs(ents[id].x) < 24 && Math.abs(ents[id].z) < 24);
+  } finally {
+    Date.now = realNow;
+  }
+});

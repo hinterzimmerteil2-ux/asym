@@ -149,6 +149,24 @@ const EMOTES = {
   ya_pues: 2000, ni_me_mires: 2000, ni_idea: 1400, yo_me_encargo: 1800, pulso: 1800,
 };
 const EMOTE_COOLDOWN_MS = 2500;
+const LOBBY_ROOM_CENTERS = [-16, 0, 16];
+const LOBBY_EMOTES = ['costenas', 'yo_me_encargo', 'schadenfreude', 'ni_idea', 'ya_pues', 'su_majestad'];
+let LOBBY_GRID = null;
+
+function lobbyGrid() {
+  if (!LOBBY_GRID) LOBBY_GRID = Pathfinding.buildGrid(GameMap.LOBBY_AREA.halfSize, [], GameMap.LOBBY_PLATFORMS);
+  return LOBBY_GRID;
+}
+
+function lobbySpot() {
+  for (let i = 0; i < 12; i++) {
+    const x = LOBBY_ROOM_CENTERS[Math.floor(Math.random() * 3)] + (Math.random() - 0.5) * 9;
+    const z = LOBBY_ROOM_CENTERS[Math.floor(Math.random() * 3)] + (Math.random() - 0.5) * 9;
+    if (x > 9.5 && x < 19.5 && z > -8 && z < 7.5) continue;
+    return { x, z, y: GROUND_Y };
+  }
+  return { x: 0, z: 0, y: GROUND_Y };
+}
 const FIELD_KINDS = new Set(['herbs', 'drip', 'gas', 'rootshot', 'dart', 'gurney']);
 const LMS_GIMMICKS = ['adrenalina', 'reflejos', 'escudo', 'codicia'];
 
@@ -561,6 +579,185 @@ class Room {
     }
     player.nextThink = now + 120;
     return true;
+  }
+
+  lobbyEmote(entity, emoteId, now) {
+    const ms = EMOTES[emoteId];
+    if (!ms || entity.emote || now < (entity.emoteCdUntil || 0)) return false;
+    entity.emote = { id: emoteId, until: now + ms };
+    entity.emoteCdUntil = now + ms + EMOTE_COOLDOWN_MS;
+    Status.apply(entity, 'emote', ms, now);
+    return true;
+  }
+
+  botLobby(now) {
+    if (now - (this.lastLobbyThink || 0) < 100) return;
+    this.lastLobbyThink = now;
+    const bots = [];
+    const humans = [];
+    for (const [id, pl] of this.players) {
+      const e = this.gameState.entities[id];
+      if (!e) continue;
+      if (pl.isBot) bots.push([id, pl, e]);
+      else if (pl.ws && pl.ws.readyState === 1) humans.push([id, pl, e]);
+    }
+    if (!bots.length || !humans.length) return;
+    this.pathBudget = 3;
+    this.botGrids = { pat: lobbyGrid(), cur: lobbyGrid() };
+    this.tickLobbyTag(now, bots);
+    for (const bot of bots) this.lobbyBot(bot, now, bots, humans);
+    this.botGrids = null;
+    Pathfinding.pumpPaths(2);
+  }
+
+  tickLobbyTag(now, bots) {
+    const tag = this.lobbyTag;
+    if (!tag) {
+      if (!this.lobbyTagNext) this.lobbyTagNext = now + 12000 + Math.random() * 15000;
+      if (bots.length >= 3 && now >= this.lobbyTagNext) {
+        this.lobbyTag = { it: bots[Math.floor(Math.random() * bots.length)][0], until: now + 16000, freeze: now + 1500 };
+      }
+      return;
+    }
+    const it = bots.find((b) => b[0] === tag.it);
+    if (now >= tag.until || !it || bots.length < 3) {
+      this.lobbyTag = null;
+      this.lobbyTagNext = now + 20000 + Math.random() * 25000;
+      return;
+    }
+    if (now < tag.freeze) return;
+    for (const [id, , e] of bots) {
+      if (id === tag.it || Math.hypot(e.x - it[2].x, e.z - it[2].z) > 1.5) continue;
+      this.lobbyEmote(it[2], 'schadenfreude', now);
+      this.lobbyEmote(e, 'fue_el', now);
+      tag.it = id;
+      tag.freeze = now + 1800;
+      break;
+    }
+  }
+
+  pickLobbyMode(L, now, selfId, bots, humans) {
+    const r = Math.random();
+    L.mood = null;
+    L.target = null;
+    if (r < 0.5) {
+      L.mode = 'wander';
+      L.goal = lobbySpot();
+      L.until = now + 14000;
+    } else if (r < 0.64) {
+      L.mode = 'dance';
+      L.until = now + 3500 + Math.random() * 3500;
+      L.nextHop = now + 400;
+      L.mood = 'joy';
+    } else if (r < 0.78) {
+      const others = bots.filter((b) => b[0] !== selfId);
+      const pool = humans.length && (Math.random() < 0.6 || !others.length) ? humans : others;
+      L.mode = 'follow';
+      L.target = pool[Math.floor(Math.random() * pool.length)][0];
+      L.until = now + 6000 + Math.random() * 5000;
+    } else if (r < 0.9) {
+      L.mode = 'hop';
+      L.goal = lobbySpot();
+      L.until = now + 9000;
+      L.nextHop = now;
+      L.mood = 'joy';
+    } else {
+      L.mode = 'idle';
+      L.until = now + 1500 + Math.random() * 2500;
+    }
+  }
+
+  lobbyBot([id, pl, e], now, bots, humans) {
+    const L = pl.lob || (pl.lob = { mode: 'idle', until: 0, goal: null, target: null, mood: null, nextHop: 0, nextEmote: 0 });
+    if (e.emote && now >= e.emote.until) e.emote = null;
+    e.input.jump = false;
+    if (e.emote) {
+      e.input.moveX = 0;
+      e.input.moveZ = 0;
+      return;
+    }
+    const tag = this.lobbyTag;
+    if (tag && now < tag.until) {
+      const isIt = id === tag.it;
+      e.mood = isIt ? 'anger' : 'fear';
+      if (isIt) {
+        if (now < tag.freeze) {
+          e.input.moveX = 0;
+          e.input.moveZ = 0;
+          return;
+        }
+        let best = null;
+        let bestD = Infinity;
+        for (const [oid, , oe] of bots) {
+          if (oid === id) continue;
+          const d = Math.hypot(oe.x - e.x, oe.z - e.z);
+          if (d < bestD) { bestD = d; best = oe; }
+        }
+        if (best) this.botSteer(pl, e, { x: best.x, z: best.z, y: GROUND_Y }, now, 0.3);
+        return;
+      }
+      const itEntity = bots.find((b) => b[0] === tag.it)[2];
+      const dx = e.x - itEntity.x;
+      const dz = e.z - itEntity.z;
+      const d = Math.hypot(dx, dz) || 1;
+      if (d > 11) {
+        e.input.moveX = 0;
+        e.input.moveZ = 0;
+        return;
+      }
+      const goal = {
+        x: Math.max(-21, Math.min(21, e.x + (dx / d) * 9)),
+        z: Math.max(-21, Math.min(21, e.z + (dz / d) * 9)),
+        y: GROUND_Y,
+      };
+      this.botSteer(pl, e, goal, now, 0.5);
+      if (d < 4 && e.onGround && now > L.nextHop) {
+        e.input.jump = true;
+        L.nextHop = now + 900;
+      }
+      return;
+    }
+    if (now >= L.until) this.pickLobbyMode(L, now, id, bots, humans);
+    e.mood = L.mood;
+    if (L.mode === 'wander' || L.mode === 'hop') {
+      const moving = this.botSteer(pl, e, L.goal, now, 1.0);
+      if (!moving || Math.hypot(L.goal.x - e.x, L.goal.z - e.z) < 1.4) {
+        L.mode = 'idle';
+        L.mood = null;
+        L.until = now + 1200 + Math.random() * 2400;
+      } else if (L.mode === 'hop' && e.onGround && now > L.nextHop) {
+        e.input.jump = true;
+        L.nextHop = now + 650 + Math.random() * 500;
+      }
+      return;
+    }
+    e.input.moveX = 0;
+    e.input.moveZ = 0;
+    if (L.mode === 'follow') {
+      const t = this.gameState.entities[L.target];
+      if (!t) { L.until = 0; return; }
+      const d = Math.hypot(t.x - e.x, t.z - e.z);
+      if (d > 3) this.botSteer(pl, e, { x: t.x, z: t.z, y: GROUND_Y }, now, 2.4);
+      else if (now > L.nextEmote) {
+        L.nextEmote = now + 2500 + Math.random() * 2500;
+        this.lobbyEmote(e, LOBBY_EMOTES[Math.floor(Math.random() * LOBBY_EMOTES.length)], now);
+      }
+      return;
+    }
+    if (L.mode === 'dance') {
+      if (now > L.nextEmote) {
+        L.nextEmote = now + 2600;
+        this.lobbyEmote(e, LOBBY_EMOTES[Math.floor(Math.random() * LOBBY_EMOTES.length)], now);
+      } else if (e.onGround && now > L.nextHop) {
+        e.input.jump = true;
+        L.nextHop = now + 700 + Math.random() * 900;
+      }
+      return;
+    }
+    if (now > L.nextEmote && Math.random() < 0.3) {
+      L.nextEmote = now + 4000;
+      this.lobbyEmote(e, LOBBY_EMOTES[Math.floor(Math.random() * LOBBY_EMOTES.length)], now);
+    }
   }
 
   botThink(now) {
@@ -2042,6 +2239,7 @@ class Room {
       this.tickEvents(now);
       this.checkLastStanding();
     }
+    if (this.phase === 'lobby') this.botLobby(now);
     this.stepPhysics(dt);
     this.tickGhosts(dt);
     this.tickPereza(now, dt);

@@ -935,4 +935,7 @@ export const PIE = {
   933: 'polú-gónu-es',
   934: 'peik-tom',
   935: '(uper)',
+  936: 'tu ǵʰóstis-tós h₁ésta dṓmos-sm̥',
+  937: 'h₂epi-dʰeh₁ ǵʰóstis-es wéǵʰ-trom',
+  938: 'wéǵʰ-trom h₂epi-dʰh₁-tóm',
 };

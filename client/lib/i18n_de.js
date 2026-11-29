@@ -935,4 +935,7 @@ export const DE = [
 "Polygone",
 "Karte",
 "(extra)",
+"Du wurdest in den Raum eingeladen",
+"Einladungslink kopieren",
+"Link kopiert",
 ];

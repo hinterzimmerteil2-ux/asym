@@ -20,6 +20,7 @@ import { watchMedia, useInputMode } from '../lib/settings';
 import { protectNames } from '../lib/i18n';
 import HelpPanel from '../components/HelpPanel';
 import { btn, UI } from '../lib/ui';
+import { readInvite, clearInvite, inviteUrl, showRoomInUrl } from '../lib/invite';
 import AdminPanel from '../components/AdminPanel';
 import StatusColumn from '../components/StatusColumn';
 import ResourcePanel from '../components/ResourcePanel';
@@ -320,6 +321,8 @@ export default function LobbyPage() {
   const [errorMsg, setErrorMsg] = useState(null);
   const [guestLoading, setGuestLoading] = useState(false);
   const [joinLoading, setJoinLoading] = useState(false);
+  const [invite, setInvite] = useState('');
+  const [copied, setCopied] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(null);
   const [chatMessages, setChatMessages] = useState([]);
   const [chatInput, setChatInput] = useState('');
@@ -452,6 +455,11 @@ export default function LobbyPage() {
     }
   }, []);
 
+  useEffect(() => {
+    const id = readInvite();
+    if (id) { setInvite(id); setRoomId(id); }
+  }, []);
+
   const roomIdRef = useRef(null);
   const sessionTokenRef = useRef(null);
   const myPlayerIdRef = useRef(null);
@@ -482,6 +490,8 @@ export default function LobbyPage() {
       onMessage: (type, payload) => {
         switch (type) {
           case 'room_joined':
+            clearInvite();
+            showRoomInUrl(payload.roomId);
             setJoinLoading(false);
             setStatus('in_room');
             setMyPlayerId(payload.playerId);
@@ -892,6 +902,36 @@ export default function LobbyPage() {
     setJoinLoading(true);
     setRoomId(trimmedRoomId);
     connRef.current?.send('join_room', { roomId: trimmedRoomId, token: sessionToken });
+  }
+
+  useEffect(() => {
+    if (!invite || status !== 'logged_in' || !isConnected || !sessionToken || joinLoading) return;
+    setErrorMsg(null);
+    setJoinLoading(true);
+    setRoomId(invite);
+    connRef.current?.send('join_room', { roomId: invite, token: sessionToken });
+    setInvite('');
+    clearInvite();
+  }, [invite, status, isConnected, sessionToken, joinLoading]);
+
+  async function handleCopyInvite() {
+    const url = inviteUrl(roomId.trim().toLowerCase());
+    try {
+      if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+        await navigator.share({ title: 'Réplica', url });
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      window.prompt('', url);
+      return;
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
   }
 
   function handleBotCount(target) {
@@ -1324,6 +1364,9 @@ export default function LobbyPage() {
 
   function handleLogout() {
     clearSession();
+    clearInvite();
+    showRoomInUrl('');
+    setInvite('');
     connRef.current?.close();
     setSessionToken(null);
     setDisplayName(null);
@@ -1562,6 +1605,9 @@ export default function LobbyPage() {
           )}
           {phase === 'lobby' && !lbMax && ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map((d) => <div key={d} className={'lb-rz ' + d} onPointerDown={lbBegin(d)} />)}
           <div {...tabProps('sala')}>
+          <button type="button" style={sx(btn.secondary(copied), { marginBottom: 10 })} onClick={handleCopyInvite}>
+            {copied ? 'Enlace copiado' : 'Copiar enlace de invitación'}
+          </button>
           <ul style={sx(styles.playerList, { maxHeight: 'none', overflowY: 'visible' })}>
             {players.map((p) => {
               const patientInfo = patients[p.id];
@@ -2429,6 +2475,11 @@ export default function LobbyPage() {
 
         {status === 'needs_login' && (
           <div style={styles.form}>
+            {invite && (
+              <div style={slab(UI.signal, { padding: '10px 12px', fontSize: 14, color: UI.text })}>
+                <span>Te invitaron a la sala</span> <b>{invite}</b>
+              </div>
+            )}
             <button
               style={styles.oauthButton(oauthLoading !== null)}
               onClick={() => { setOauthLoading('google'); redirectToOAuthLogin('google'); }}

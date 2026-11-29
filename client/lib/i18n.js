@@ -939,6 +939,9 @@ const PAIRS = [
 ["Polígonos","Polygons"],
 ["Carta","Card"],
 ["(extra)","(extra)"],
+["Te invitaron a la sala","You were invited to room"],
+["Copiar enlace de invitación","Copy invite link"],
+["Enlace copiado","Link copied"],
 ];
 
 const MAPS = { 'en-GB': new Map(), de: new Map(), pie: new Map(), skb: new Map() };
