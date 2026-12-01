@@ -517,12 +517,12 @@ export default function MapEditorPage() {
 
   async function handlePublish() {
     if (selfDamageObjects.length === 0) {
-      setPubStatus({ error: 'Coloca al menos un objeto de auto-daño antes de publicar.' });
+      setPubStatus({ error: 'Falta al menos un objeto de auto-daño. Colócalo antes de publicar.' });
       return;
     }
     const name = (mapName.trim() || mapId.trim()).slice(0, 40);
     if (!name) {
-      setPubStatus({ error: 'Ponle un nombre al mapa.' });
+      setPubStatus({ error: 'Bautiza el mapa primero.' });
       return;
     }
     setPubStatus('saving');
@@ -538,7 +538,7 @@ export default function MapEditorPage() {
     const trimmedId = mapId.trim();
     const trimmedName = mapName.trim();
     if (!trimmedId) {
-      setSaveStatus({ error: 'Poné un id para el mapa (sin espacios, ej. "quirofano_2").' });
+      setSaveStatus({ error: 'Ponle un id al mapa, sin espacios (ej. "quirofano_2").' });
       return;
     }
     if (selfDamageObjects.length === 0 && collisionObjects.length === 0 && platforms.length === 0) {
@@ -599,7 +599,7 @@ export default function MapEditorPage() {
           {selectedTool === 'edit' && (() => {
             const sp = platforms.find((q) => q.id === selectedId);
             const upd = (patch) => setPlatforms((prev) => prev.map((q) => (q.id === selectedId ? { ...q, ...patch } : q)));
-            if (!sp) return <div style={styles.countsBox}><p style={styles.countLine}>Toca un bloque del mapa para editarlo (también puedes arrastrarlo).</p></div>;
+            if (!sp) return <div style={styles.countsBox}><p style={styles.countLine}>Toca un bloque del mapa para editarlo, o arrástralo si te sientes valiente.</p></div>;
             const pitLike = sp.kind === 'pit';
             return (
               <div style={styles.countsBox}>
@@ -952,7 +952,7 @@ export default function MapEditorPage() {
             <button style={styles.saveButton(pubStatus === 'saving')} onClick={handlePublish} disabled={pubStatus === 'saving'}>
               {pubStatus === 'saving' ? 'Publicando...' : 'Publicar en la comunidad'}
             </button>
-            {pubStatus === 'done' && <p style={styles.saveSuccess}>✓ Publicado. Ya aparece en "Mapas de la comunidad" del lobby.</p>}
+            {pubStatus === 'done' && <p style={styles.saveSuccess}>✓ Publicado. Ya lo ve toda la gente en "Mapas de la comunidad" del lobby.</p>}
             {pubStatus && pubStatus.error && <p style={styles.saveError}>{pubStatus.error}</p>}
           </div>
 
@@ -1091,7 +1091,7 @@ export default function MapEditorPage() {
               );
             })}
           </svg>
-          <p style={styles.canvasCaption}>Vista 3D: arrastra para girar, rueda para acercar y haz clic en el suelo para colocar la herramienta elegida.</p>
+          <p style={styles.canvasCaption}>Vista 3D: arrastra para girar, rueda para acercar, clic en el suelo para plantar la herramienta elegida.</p>
           <Preview3D showHitboxes={showHitboxes} platforms={platforms} collisionObjects={collisionObjects} selfDamageObjects={selfDamageObjects} onGround={placeAt} onPick={selectedTool === 'edit' ? setSelectedId : null} selectedId={selectedId} MAP_HALF={MAP_HALF} />
           <p style={styles.canvasCaption}>
             El lienzo representa el área de partida completa (MATCH_AREA). Las posiciones

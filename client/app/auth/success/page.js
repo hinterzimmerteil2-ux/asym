@@ -22,7 +22,7 @@ export default function AuthSuccessPage() {
 
   return (
     <main style={styles.main}>
-      <p style={styles.text}>Iniciando sesión...</p>
+      <p style={styles.text}>Fichando entrada...</p>
     </main>
   );
 }

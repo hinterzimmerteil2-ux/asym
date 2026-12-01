@@ -173,7 +173,7 @@ wss.on('connection', (ws, req) => {
           return;
         }
         if (!roomManager.canCreate(roomId)) {
-          ws.send(encode(MessageType.ERROR, { message: 'Hay demasiadas salas activas. Entra a una existente.' }));
+          ws.send(encode(MessageType.ERROR, { message: 'Ya hay salas de sobra. Entra a una que ya esté abierta.' }));
           return;
         }
         const session = verifyToken(token);

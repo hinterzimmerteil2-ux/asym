@@ -96,7 +96,7 @@ function SideEditor({ side, list, setList, max, library }) {
   async function publish(s) {
     try {
       await publishCommunitySkill(side, s);
-      setMsg('Publicada en la biblioteca.');
+      setMsg('Ya está en la biblioteca.');
     } catch (err) {
       setMsg(err.message);
     }
@@ -113,7 +113,7 @@ function SideEditor({ side, list, setList, max, library }) {
 
   return (
     <div style={{ marginTop: 8 }}>
-      <p style={style.line}>Skills para {label}: {list.length}/{max}{side === 'healer' ? ' (reemplazan las ranuras 1, 2, 3, 4 del Curador en este mapa)' : ' (aparecen como opciones de carta en este mapa)'}</p>
+      <p style={style.line}>Skills para {label}: {list.length}/{max}{side === 'healer' ? ' (reemplazan las ranuras 1, 2, 3, 4 del Curador en este mapa)' : ' (salen como opciones de carta en este mapa, a su suerte)'}</p>
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
         <button disabled={list.length >= max} onClick={() => add()}>+ Skill</button>
         <button onClick={() => (lib ? setLib(null) : openLibrary())}>{lib ? 'Cerrar biblioteca' : 'Biblioteca'}</button>

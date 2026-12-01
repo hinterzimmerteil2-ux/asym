@@ -101,7 +101,7 @@ function KeysInput({ pool, onOrder, cw = 54 }) {
           </button>
         ))}
       </div>
-      <div style={{ marginTop: 6, fontSize: 12, opacity: 0.8 }}>arrastra o pulsa las tarjetas en orden. Teclas 1 a {pool.length} y Retroceso</div>
+      <div style={{ marginTop: 6, fontSize: 12, opacity: 0.8 }}>arrastra o pulsa las tarjetas en orden, sin saltos. Teclas 1 a {pool.length} y Retroceso</div>
     </div>
   );
 }
@@ -186,7 +186,7 @@ export default function SelfDamageBar({ gameRef, onPress, onDir }) {
       <div style={frame('#c8a2ff')}>
         <style>{CSS}</style>
         {flash('#7dff8a22')}
-        <Head title="Cerradura" color="#c8a2ff" right={`${g.stage}/${g.stages}`}>pulsa<Key />en la zona, un fallo reinicia</Head>
+        <Head title="Cerradura" color="#c8a2ff" right={`${g.stage}/${g.stages}`}>pulsa<Key />en la zona, fallas y vuelta a empezar</Head>
         <div style={{ display: 'flex', gap: 6, justifyContent: 'center', marginBottom: 10 }}>
           {Array.from({ length: g.stages }).map((_, i) => (
             <span key={i} style={{ width: 34, height: 10, borderRadius: 2, background: i < g.stage ? '#7dff8a' : '#33444f' }} />

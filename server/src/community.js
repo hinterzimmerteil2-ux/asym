@@ -77,7 +77,7 @@ async function publish(body, res) {
   }
   if (norm.selfDamageObjects.length === 0) return send(res, 400, { error: 'El mapa necesita al menos un objeto de auto-daño.' });
   const name = String(body.name || norm.name || '').trim().slice(0, 40);
-  if (!name) return send(res, 400, { error: 'Ponle un nombre al mapa.' });
+  if (!name) return send(res, 400, { error: 'Bautiza el mapa primero.' });
   const count = await db.query('SELECT COUNT(*)::int AS n FROM community_maps WHERE author_id = $1', [me.userId]);
   if (count.rows[0].n >= MAX_PER_AUTHOR) return send(res, 429, { error: `Máximo ${MAX_PER_AUTHOR} mapas publicados. Borra alguno.` });
   const { id: _id, custom: _c, ...layout } = norm;

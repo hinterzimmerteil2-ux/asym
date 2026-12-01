@@ -1405,7 +1405,7 @@ class Room {
     }
     const player = this.players.get(playerId);
     if (!player || !player.isAsymRole) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'Solo el Curador elige personaje' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Personaje: solo lo elige el Curador' });
       return;
     }
     const validIds = Characters.getUnlockedCharacterIds();
@@ -3774,7 +3774,7 @@ class Room {
         if (d < bestD) { bestD = d; best = id; }
       }
       if (!best) {
-        this.sendTo(playerId, MessageType.ERROR, { message: 'No hay un compañero cerca (suelta el Módulo con la tecla de soltar)' });
+        this.sendTo(playerId, MessageType.ERROR, { message: 'Ni un compañero a la vista (suelta el Módulo con la tecla de soltar)' });
         return;
       }
       this.gameState.moduleCarry[mine] = best;
@@ -4365,7 +4365,7 @@ class Room {
     }
     const playerEntity = this.gameState.entities[playerId];
     if (!playerEntity) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'No se pudo validar la posición' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Posición no validada, algo no cuadra' });
       return;
     }
     const now = this.clock();

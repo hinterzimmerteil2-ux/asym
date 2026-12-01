@@ -87,7 +87,7 @@ export default function SettingsPanel({ onClose, lang, onLang, langs = [] }) {
           <p style={styles.hint}>0.025 es el nivel más bajo: sacrifica casi todo lo visual a cambio de rendimiento. Si tu PC va como carreta, baja este valor.</p>
           <label style={styles.check}>
             <input type="checkbox" checked={s.auto} onChange={(e) => setSettings({ auto: e.target.checked })} />
-            Calidad automática (baja sola si los FPS caen)
+            Calidad automática (baja sola si los FPS se desploman)
           </label>
           <label style={styles.check}>
             <input type="checkbox" checked={s.fps} onChange={(e) => setSettings({ fps: e.target.checked })} />
@@ -109,7 +109,7 @@ export default function SettingsPanel({ onClose, lang, onLang, langs = [] }) {
         <h3 style={styles.section}>Pantalla</h3>
         <div style={styles.card}>
           <button type="button" onClick={goFullscreen} style={styles.reset}>Pantalla completa (horizontal)</button>
-          <p style={styles.hint}>Recomendado en móvil: oculta las barras del navegador y fija la pantalla en horizontal.</p>
+          <p style={styles.hint}>Recomendado en el celular: esconde las barras del navegador y deja la pantalla fija en horizontal.</p>
         </div>
 
         <h3 style={styles.section}>Pantalla táctil</h3>

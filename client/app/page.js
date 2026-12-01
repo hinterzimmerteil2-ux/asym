@@ -102,7 +102,7 @@ function KitPicker({ roles, onPick }) {
                   ))}
                 </div>
                 <div>
-                  <div style={{ fontSize: 13, color: UI.muted, marginBottom: 6 }}>Segunda carta, a elegir entre:</div>
+                  <div style={{ fontSize: 13, color: UI.muted, marginBottom: 6 }}>Segunda carta, toca escoger entre:</div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {(r.pool || []).map((n) => <span key={n} style={{ padding: '3px 8px', borderRadius: 2, fontSize: 12, background: UI.inset, border: `2px solid ${UI.line}` }}>{n}</span>)}
                   </div>
@@ -754,7 +754,7 @@ export default function LobbyPage() {
             break;
           case 'room_full':
             setJoinLoading(false);
-            setErrorMsg('La sala está llena.');
+            setErrorMsg('Sala llena: cero camas.');
             break;
           case 'phase_change':
             setPhase(payload.newPhase);
@@ -1883,7 +1883,7 @@ export default function LobbyPage() {
               style={styles.button(players.length < 2)}
               onClick={handleStart}
               disabled={players.length < 2}
-              title={players.length < 2 ? 'Hace falta al menos 1 Curador y 1 Paciente' : undefined}
+              title={players.length < 2 ? 'Mínimo 1 Curador y 1 Paciente, o no hay partida' : undefined}
             >
               Iniciar partida{players.length < 2 ? ' (falta 1 jugador)' : ''}
             </button>
@@ -1981,7 +1981,7 @@ export default function LobbyPage() {
           </div>
         )}
         {phase === 'action' && lmsUntil > 0 && (
-          <div style={sx(styles.resolvedBanner(false), { top: 'auto', bottom: 14, fontSize: 16, maxWidth: '80%', zIndex: 9 })}>El tiempo pasa a 1:30</div>
+          <div style={sx(styles.resolvedBanner(false), { top: 'auto', bottom: 14, fontSize: 16, maxWidth: '80%', zIndex: 9 })}>Reloj a 1:30, a correr</div>
         )}
         {phase === 'lobby' && communityOpen && (
           <CommunityMaps
@@ -2111,7 +2111,7 @@ export default function LobbyPage() {
               </>
             );
           }
-          if (near) return <div style={{ position: 'absolute', bottom: 210, left: '50%', transform: 'translateX(-50%)', zIndex: 31, padding: '5px 12px', borderRadius: 2, background: 'rgba(10, 16, 20,0.82)', color: '#f0b429', fontSize: 12, fontWeight: 700, pointerEvents: 'none' }}>{near.mods >= near.need ? 'Interactuar para sentarte en la torre' : 'La torre está en obra'}</div>;
+          if (near) return <div style={{ position: 'absolute', bottom: 210, left: '50%', transform: 'translateX(-50%)', zIndex: 31, padding: '5px 12px', borderRadius: 2, background: 'rgba(10, 16, 20,0.82)', color: '#f0b429', fontSize: 12, fontWeight: 700, pointerEvents: 'none' }}>{near.mods >= near.need ? 'Interactuar para tomar asiento en la torre' : 'La torre está en obra'}</div>;
           return null;
         })()}
 
@@ -2237,7 +2237,7 @@ export default function LobbyPage() {
               style={styles.chatInput}
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Escribe un mensaje..."
+              placeholder="Suelta un mensaje..."
               maxLength={300}
             />
             <button style={styles.chatSendButton(!chatInput.trim())} type="submit" disabled={!chatInput.trim()}>
@@ -2300,14 +2300,14 @@ export default function LobbyPage() {
           </div>
         )}
         {touch && portrait && phase === 'action' && (
-          <p style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', margin: 0, padding: '10px 16px', borderRadius: 2, background: 'rgba(19, 28, 34,0.9)', border: '2px solid #4b606e', fontSize: 14, zIndex: 25, textAlign: 'center', pointerEvents: 'none' }}>Gira el teléfono para jugar mejor</p>
+          <p style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', margin: 0, padding: '10px 16px', borderRadius: 2, background: 'rgba(19, 28, 34,0.9)', border: '2px solid #4b606e', fontSize: 14, zIndex: 25, textAlign: 'center', pointerEvents: 'none' }}>Gira el celular, así no se puede jugar</p>
         )}
         {adminOpen && isOp && <AdminPanel players={players} myPlayerId={myPlayerId} isHost={isHost} phase={phase} cards={cardCatalog} characters={characters} onOp={(id, on) => connRef.current?.send('set_op', { targetPlayerId: id, on })} onGrant={(g) => connRef.current?.send('admin_grant', g)} onStatus={(g) => connRef.current?.send('admin_status', g)} onTime={(g) => connRef.current?.send('admin_time', g)} onScale={(g) => connRef.current?.send('admin_scale', g)} onAttr={(g) => connRef.current?.send('admin_attr', g)} onClose={() => setAdminOpen(false)} />}
         {helpOpen && <HelpPanel characters={characters} cards={cardCatalog} onClose={() => setHelpOpen(false)} />}
 
         {warn && (
           <div style={{ position: 'absolute', top: 60, left: '50%', transform: 'translateX(-50%)', zIndex: 60, width: 'min(420px, calc(100% - 24px))', boxSizing: 'border-box', padding: 12, borderRadius: 4, background: '#1d2a33', border: '1px solid #f08a3c', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <span>No se puede guardar el juego como marcador ni como archivo desde aquí.</span>
+            <span>Aquí no se puede guardar el juego, ni como marcador ni como archivo. Mala suerte.</span>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button type="button" style={{ ...styles.smallButton, width: 'auto' }} onClick={() => setWarn(false)}>Entendido</button>
               <button type="button" style={{ ...styles.smallButton, width: 'auto' }} onClick={() => { try { localStorage.setItem('asym_no_warn', '1'); } catch {} setWarn(false); }}>No volver a preguntar</button>
@@ -2338,7 +2338,7 @@ export default function LobbyPage() {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <strong>Personalizar personaje</strong>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
-                  <img src="/desgracias.png" alt="Desgracias (hipercomplejos)" title="Desgracias: se miden en hipercomplejos (ℍ, cuaterniones)" width={22} height={22} />
+                  <img src="/desgracias.png" alt="Desgracias (hipercomplejos)" title="Desgracias: se miden en hipercomplejos (ℍ, cuaterniones). Sí, en serio." width={22} height={22} />
                   <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.2 }}><strong>{Math.floor(normQ(desgracias.balance))} ℍ</strong><span style={{ fontSize: 10, color: '#9fb0ba' }}>{formatQ(desgracias.balance)}</span></span>
                 </span>
               </div>
