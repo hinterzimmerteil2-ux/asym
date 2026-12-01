@@ -108,13 +108,13 @@ function sit(room, playerId, entity, now) {
   if (!t) return false;
   if (t.carrier) return true;
   if (!complete(t)) {
-    room.sendTo(playerId, 'error', { message: 'La torre aún se está construyendo' });
+    room.sendTo(playerId, 'error', { message: 'La torre sigue en obra' });
     return true;
   }
   if (Status.blocksMove(entity, now)) return true;
   if (t.seat && t.seat !== playerId) {
     if (playerId !== t.owner) {
-      room.sendTo(playerId, 'error', { message: 'La torre está ocupada' });
+      room.sendTo(playerId, 'error', { message: 'La torre ya tiene dueño' });
       return true;
     }
     stand(room, t, now);

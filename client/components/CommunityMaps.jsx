@@ -46,7 +46,7 @@ export default function CommunityMaps({ isHost, currentMapId, onUse, onClose }) 
       </div>
       {error && <div style={{ color: '#ff9aa8', fontSize: 13 }}>{error}</div>}
       {!maps && !error && <div style={{ fontSize: 13 }}>Cargando…</div>}
-      {maps && maps.length === 0 && <div style={{ fontSize: 13 }}>Aún no hay mapas publicados. Crea el primero en el editor.</div>}
+      {maps && maps.length === 0 && <div style={{ fontSize: 13 }}>Aún no hay mapas publicados, qué silencio. Crea el primero en el editor.</div>}
       {(maps || []).map((m) => (
         <div key={m.id} style={{ display: 'flex', gap: 6, alignItems: 'center', padding: 6, border: `1px solid ${m.id === currentMapId ? '#62c9a0' : '#33444f'}`, borderRadius: 2 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -58,7 +58,7 @@ export default function CommunityMaps({ isHost, currentMapId, onUse, onClose }) 
           {m.mine && <button style={btn(false)} onClick={() => remove(m.id)}>Borrar</button>}
         </div>
       ))}
-      {!isHost && <div style={{ fontSize: 11, opacity: 0.7 }}>Solo el host puede elegir el mapa.</div>}
+      {!isHost && <div style={{ fontSize: 11, opacity: 0.7 }}>Solo el host elige el mapa, pe.</div>}
     </div>
   );
 }

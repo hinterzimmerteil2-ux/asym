@@ -242,7 +242,7 @@ function EditBar({ orient, lay, onExit, portrait }) {
   return (
     <div data-tc-edit="1" style={{ position: 'absolute', top: `calc(env(safe-area-inset-top, 0px) + ${portrait ? 100 : 50}px)`, left: 8, width: 'min(340px, calc(46% - 8px))', minWidth: 230, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 10px', borderRadius: 4, background: 'rgba(14,16,24,0.92)', border: '1px solid rgba(255,214,102,0.6)', color: '#fff', fontSize: 12, pointerEvents: 'auto', zIndex: 5 }}>
       <strong style={{ fontSize: 13 }}>Editar botones</strong>
-      <span style={{ opacity: 0.8, lineHeight: 1.3 }}>Arrastra cada botón a donde te quede cómodo.</span>
+      <span style={{ opacity: 0.8, lineHeight: 1.3 }}>Arrastra cada botón a donde te acomode.</span>
       <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         Tamaño
         <input type="range" min={lo} max={hi} step="0.05" value={lay.size} onChange={(e) => setTouchSize(parseFloat(e.target.value))} style={{ flex: 1, minWidth: 0 }} />

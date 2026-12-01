@@ -630,8 +630,8 @@ export default function LobbyPage() {
             if (type === 'self_damage_result') setTutorial((t) => (t.active && !t.flags.selfDamage ? { ...t, flags: { ...t.flags, selfDamage: true } } : t));
             setLastActionFeedback(
               type === 'cure_result'
-                ? `Curaste a un Paciente (HP: ${payload.newHp})`
-                : payload.failed ? 'Fallaste el ritmo' : payload.damage ? `Auto-daño: ${payload.damage}${payload.perfect ? ' (¡perfecto!)' : ''} (HP: ${payload.newHp})` : `Te hiciste daño (HP: ${payload.newHp})`
+                ? `Paciente curado, de nada (HP: ${payload.newHp})`
+                : payload.failed ? 'Fallaste el ritmo, pe' : payload.damage ? `Auto-daño: ${payload.damage}${payload.perfect ? ' (¡perfecto!)' : ''} (HP: ${payload.newHp})` : `Te pegaste solo (HP: ${payload.newHp})`
             );
             break;
           case 'curator_pulse_result': {
@@ -1670,7 +1670,7 @@ export default function LobbyPage() {
           <div {...tabProps('personaje')}>
           {phase === 'lobby' && isAsymRole && characters.length > 0 && (
             <div className="lb-chars" style={styles.characterPicker}>
-              <p style={styles.characterPickerLabel}>Elegí tu personaje</p>
+              <p style={styles.characterPickerLabel}>Elige tu personaje</p>
               {characters.map((c) => {
                 const mine = players.find((p) => p.id === myPlayerId);
                 const selected = mine?.characterId === c.id;
@@ -1706,13 +1706,13 @@ export default function LobbyPage() {
                   <option value="random">Random</option>
                 </select>
               )}
-              {!kitPref.on && <span style={{ opacity: 0.65 }}>Desactivada: eliges el kit en plena partida.</span>}
+              {!kitPref.on && <span style={{ opacity: 0.65 }}>Desactivada: eliges kit a mitad de la corrida.</span>}
             </div>
           )}
 
           {phase === 'lobby' && isHost && (
             <button type="button" style={{ ...styles.smallButton, width: '100%', borderColor: '#f0b429' }} onClick={handleStartTutorial} disabled={tutorial.launching}>
-              {tutorial.launching ? 'Preparando tutorial...' : 'Tutorial (jugar contra un bot)'}
+              {tutorial.launching ? 'Armando el tutorial...' : 'Tutorial (a jugar contra un bot)'}
             </button>
           )}
 
@@ -1745,7 +1745,7 @@ export default function LobbyPage() {
                   </div>
                 );
               })}
-              <span style={{ opacity: 0.65 }}>Gana lo más votado. Si hay empate, se elige al azar.</span>
+              <span style={{ opacity: 0.65 }}>Gana lo más votado. Si hay empate, decide el azar.</span>
             </div>
           )}
 
@@ -1845,7 +1845,7 @@ export default function LobbyPage() {
                   <select style={styles.mapSelect} value={supersMode} onChange={(e) => handleSetSupers(e.target.value, superIds)}>
                     <option value="off">Desactivadas</option>
                     <option value="all">Para todos</option>
-                    <option value="some">Para jugadores elegidos</option>
+                    <option value="some">Solo para elegidos</option>
                   </select>
                   {supersMode === 'some' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 3, marginTop: 6, fontSize: 12 }}>
@@ -1893,8 +1893,8 @@ export default function LobbyPage() {
         {phase === 'action' && !isAsymRole && myPlayerId && patients[myPlayerId] && patients[myPlayerId].status !== 'alive' && (
           <div style={sx(styles.resolvedBanner(patients[myPlayerId].status === 'self_won'), { top: 150, fontSize: 15, maxWidth: '70%' })}>
             {patients[myPlayerId].status === 'self_won'
-              ? '¡Ganaste! Lograste escapar'
-              : 'Perdiste: te curaron del todo'}
+              ? '¡Ganaste! Te fugaste del hospital'
+              : 'Perdiste: alta médica a la fuerza'}
           </div>
         )}
 
@@ -1926,12 +1926,12 @@ export default function LobbyPage() {
 
         {tutorial.active && phase === 'action' && !isAsymRole && (() => {
           const steps = [
-            ['move', 'Muévete con WASD o el joystick.'],
-            ['run', 'Sigue corriendo: la barra de Flojera baja al correr.'],
-            ['walk', 'Mantén Shift (o el botón Lento) para caminar sin gastar Flojera.'],
-            ['pick', 'Elige una carta en el menú de cartas de arriba.'],
-            ['card', 'Usa tu carta con la tecla o botón de su ranura.'],
-            ['selfDamage', 'Acércate a un objeto rojo y haz clic (o pulsa E) para auto-dañarte: así ganas.'],
+            ['move', 'Muévete con WASD o el joystick. Fácil.'],
+            ['run', 'Sigue corriendo: la barra de Flojera baja al correr. Cansa, pe.'],
+            ['walk', 'Mantén Shift (o el botón Lento) para caminar sin gastar Flojera, como debe ser.'],
+            ['pick', 'Elige una carta en el menú de arriba, con criterio.'],
+            ['card', 'Usa tu carta con la tecla o botón de su ranura. No es adorno.'],
+            ['selfDamage', 'Acércate a un objeto rojo y haz clic (o pulsa E) para auto-dañarte: así ganas. Sí, en serio.'],
           ];
           const current = steps.findIndex(([k]) => !tutorial.flags[k]);
           const finished = current === -1;
@@ -1948,7 +1948,7 @@ export default function LobbyPage() {
                       {tutorial.flags[k] ? '✓' : i === current ? '→' : '-'} {text}
                     </div>
                   )))}
-                  {finished && <div style={{ color: '#62c9a0' }}>Tutorial completado. Gana cada Paciente que baja su HP a 0; el Curador gana si los cura a todos. Si la partida termina, el host puede volver al lobby.</div>}
+                  {finished && <div style={{ color: '#62c9a0' }}>Tutorial completado, ya tienes tu alta. Gana cada Paciente que baja su HP a 0; el Curador gana si los cura a todos. Si la partida termina, el host puede volver al lobby.</div>}
                 </>
               )}
             </div>
@@ -2029,7 +2029,7 @@ export default function LobbyPage() {
         )}
         {phase === 'action' && mode === 'infection' && !isAsymRole && patients[myPlayerId]?.infected && (
           <div style={{ position: 'absolute', top: 70, left: '50%', transform: 'translateX(-50%)', zIndex: 35, padding: '6px 14px', borderRadius: 4, background: 'rgba(60,10,40,0.85)', border: '1px solid #e07cf2', color: '#fff', fontWeight: 800, pointerEvents: 'none' }}>
-            Estás infectado. Pierdes vida y contagias. La cura del Curador te limpia.
+            Te cayó el bicho. Pierdes vida y contagias. La cura del Curador te limpia.
           </div>
         )}
         {phase === 'action' && !isAsymRole && roles.length > 0 && !myRole && hand[0] && !hand[0].chosen && (
@@ -2111,7 +2111,7 @@ export default function LobbyPage() {
               </>
             );
           }
-          if (near) return <div style={{ position: 'absolute', bottom: 210, left: '50%', transform: 'translateX(-50%)', zIndex: 31, padding: '5px 12px', borderRadius: 2, background: 'rgba(10, 16, 20,0.82)', color: '#f0b429', fontSize: 12, fontWeight: 700, pointerEvents: 'none' }}>{near.mods >= near.need ? 'Interactuar para sentarte en la torre' : 'La torre se está construyendo'}</div>;
+          if (near) return <div style={{ position: 'absolute', bottom: 210, left: '50%', transform: 'translateX(-50%)', zIndex: 31, padding: '5px 12px', borderRadius: 2, background: 'rgba(10, 16, 20,0.82)', color: '#f0b429', fontSize: 12, fontWeight: 700, pointerEvents: 'none' }}>{near.mods >= near.need ? 'Interactuar para sentarte en la torre' : 'La torre está en obra'}</div>;
           return null;
         })()}
 
@@ -2129,7 +2129,7 @@ export default function LobbyPage() {
         )}
 
         {phase === 'action' && isHost && !isDefaultRoom && !tutorial.active && (
-          <button type="button" onClick={handleReturnToLobby} style={{ ...btn.secondary(false), position: 'absolute', top: compact ? 96 : 62, left: 16, zIndex: 25 }}>Reiniciar y volver al lobby</button>
+          <button type="button" onClick={handleReturnToLobby} style={{ ...btn.secondary(false), position: 'absolute', top: compact ? 96 : 62, left: 16, zIndex: 25 }}>Reiniciar y de vuelta al lobby</button>
         )}
 
         {phase === 'action' && !isAsymRole && (keysUi || (touch && flojera?.sup?.id === 'minceraft')) && (flojera?.sup?.id === 'town_level' || flojera?.sup?.id === 'platinum_star' || flojera?.sup?.id === 'minceraft') && (
@@ -2194,7 +2194,7 @@ export default function LobbyPage() {
         {phase === 'action' && keysUi && isAsymRole && mySkills.length > 0 && (
           <div style={styles.skillBar}>
             {[...mySkills.map((skill, i) => ({ id: skill.id, name: skill.name, description: skill.description, key: ['Q', 'E', 'R', 'F', 'Z', 'X', 'T', 'Y'][i], index: i, cooldownKey: i })),
-              { id: 'golpe_aturdidor', name: 'Atún Medicinal', description: 'Aturde 1.2s al Paciente frente a ti (cubo corto desde la mano).', key: 'G', index: 'melee', cooldownKey: 'melee' }].map((skill) => {
+              { id: 'golpe_aturdidor', name: 'Atún Medicinal', description: 'Aturde 1.2s al Paciente de enfrente, sin avisar (cubo corto desde la mano).', key: 'G', index: 'melee', cooldownKey: 'melee' }].map((skill) => {
               const until = skillCooldowns[skill.cooldownKey] || 0;
               const onCooldown = until > skillCooldownNow;
               return (
@@ -2221,7 +2221,7 @@ export default function LobbyPage() {
 
         <div style={{ ...sx(styles.chatOverlay, { bottom: 'auto', top: 52, left: 8, width: 'min(320px, calc(100% - 16px))', zIndex: 30 }), ...(compact && !chatOpen ? { display: 'none' } : {}) }}>
           <div style={sx(styles.chatHistory, { height: 110 })}>
-            {chatMessages.length === 0 && <p style={styles.chatEmpty}>Todavía no hay mensajes.</p>}
+            {chatMessages.length === 0 && <p style={styles.chatEmpty}>Nadie ha dicho nada todavía.</p>}
             {chatMessages.map((m, i) => (
               <p key={i} style={styles.chatLine}>
                 <span style={styles.chatAuthor(m.playerId === myPlayerId)}>
@@ -2290,7 +2290,7 @@ export default function LobbyPage() {
           <div style={{ position: 'absolute', left: '50%', bottom: 12, transform: 'translateX(-50%)', zIndex: 30, display: 'flex', alignItems: 'center', gap: 10, padding: '6px 12px', borderRadius: 2, background: 'rgba(29, 42, 51, 0.9)', border: '2px solid #4b606e', fontSize: 13 }}>
             <button type="button" style={{ ...styles.smallButton, width: 'auto' }} onClick={() => setSpecIndex((i) => i - 1)} aria-label="Anterior">{'<-'}</button>
             <button type="button" style={{ ...styles.smallButton, width: 'auto' }} onClick={startReplay}>Repetición</button>
-            <span>{ghostMode ? 'Tu fantasma' : specId ? `Espectando: ${players.find((p) => p.id === specId)?.name || specId}` : 'Nadie a quien seguir'}</span>
+            <span>{ghostMode ? 'Tu fantasma' : specId ? `Espectando: ${players.find((p) => p.id === specId)?.name || specId}` : 'Ni un alma por seguir'}</span>
             {ghostMode && (
               <button type="button" disabled={ghostBlocked} style={{ ...styles.smallButton, width: 'auto' }} onClick={() => handlePulse(0)}>
                 {myGhost.visible ? `Visible ${Math.ceil(myGhost.visibleMs / 1000)}s` : myGhost.uses >= myGhost.maxUses ? 'Sin usos' : myGhost.cooldownMs > 0 ? `Aparecer ${Math.ceil(myGhost.cooldownMs / 1000)}s` : `Aparecer (Q) ${myGhost.maxUses - myGhost.uses}/${myGhost.maxUses}`}
@@ -2329,7 +2329,7 @@ export default function LobbyPage() {
         )}
 
         {!isConnected && (
-          <p style={sx(styles.reconnectingOverlay, { top: 48, zIndex: 35 })}>Reconectando con el servidor...</p>
+          <p style={sx(styles.reconnectingOverlay, { top: 48, zIndex: 35 })}>Servidor en UCI, reconectando...</p>
         )}
 
         {cosmeticsOpen && phase === 'lobby' && (
@@ -2400,7 +2400,7 @@ export default function LobbyPage() {
               {lastAward && lastAward.practice && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '6px 0', fontSize: 13, color: '#9fb0ba' }}>
                   <img src="/desgracias.png" alt="Desgracias" width={22} height={22} style={{ opacity: 0.5 }} />
-                  <span>Esta partida no da Desgracias</span>
+                  <span>Partida sin Desgracias, qué paz</span>
                 </div>
               )}
               {lastAward && lastAward.total > 0 && (
@@ -2425,7 +2425,7 @@ export default function LobbyPage() {
                 </div>
               )}
               <p style={styles.gameOverReason}>
-                {gameOverInfo.reason === 'timeout' ? 'Se acabó el tiempo' : gameOverInfo.reason === 'curator_depleted' ? 'La salud del Curador llegó a 0' : gameOverInfo.reason === 'curator_overhealed' ? 'El Curador se curó hasta el máximo' : 'Todos los Pacientes fueron resueltos'}
+                {gameOverInfo.reason === 'timeout' ? 'Se acabó el tiempo' : gameOverInfo.reason === 'curator_depleted' ? 'El Curador necesita doctor: salud en 0' : gameOverInfo.reason === 'curator_overhealed' ? 'El Curador está como nuevo: salud al máximo' : 'Todos los Pacientes fueron despachados'}
               </p>
               <ul style={styles.gameOverList}>
                 {Object.entries(gameOverInfo.patientResults).map(([playerId, result]) => {
@@ -2450,7 +2450,7 @@ export default function LobbyPage() {
                 </>
               ) : (
                 <>
-                  <p style={styles.waitingForHost}>Esperando a que el host vuelva al lobby...</p>
+                  <p style={styles.waitingForHost}>Esperando a que el host se digne a volver al lobby...</p>
                   <button style={styles.linkButton(false)} onClick={() => setGameOverInfo(null)}>Cerrar este cartel</button>
                 </>
               )}
@@ -2477,7 +2477,7 @@ export default function LobbyPage() {
           <div style={styles.form}>
             {invite && (
               <div style={slab(UI.signal, { padding: '10px 12px', fontSize: 14, color: UI.text })}>
-                <span>Te invitaron a la sala</span> <b>{invite}</b>
+                <span>Te citaron a la sala</span> <b>{invite}</b>
               </div>
             )}
             <button
@@ -2512,7 +2512,7 @@ export default function LobbyPage() {
                 type="submit"
                 disabled={guestLoading || !guestNameInput.trim()}
               >
-                {guestLoading ? 'Entrando...' : 'Entrar como invitado'}
+                {guestLoading ? 'Entrando...' : 'Entrar de colado'}
               </button>
             </form>
           </div>
@@ -2607,7 +2607,7 @@ export default function LobbyPage() {
 }
 
 function statusLabel(status) {
-  if (status === 'checking_session') return 'Verificando sesión...';
+  if (status === 'checking_session') return 'Viendo si ya entraste...';
   if (status === 'needs_login') return 'Sin iniciar sesión';
   if (status === 'logged_in') return 'Conectado';
   if (status === 'in_room') return 'En sala';

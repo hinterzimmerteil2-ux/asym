@@ -70,10 +70,10 @@ const LINES = ['LAST', 'MORON', 'STANDING'];
 const TINTS = ['#f0b429', '#ff5d6c', '#62c9a0'];
 
 const GIMMICK_TEXT = {
-  adrenalina: 'Adrenalina: velocidad extra (ambos bandos)',
-  reflejos: 'Reflejos: recargas más rápidas (ambos bandos)',
-  escudo: 'Escudo: las curas y el daño al Curador valen la mitad',
-  codicia: 'Codicia: Desgracias x2 (ambos bandos)',
+  adrenalina: 'Adrenalina: velocidad extra (ambos bandos), a correr',
+  reflejos: 'Reflejos: recargas más rápidas (ambos bandos), tipo gato',
+  escudo: 'Escudo: las curas y el daño al Curador valen la mitad, ni modo',
+  codicia: 'Codicia: Desgracias x2 (ambos bandos), a sufrir',
 };
 
 export default function LmsIntro({ patientCosmetics, curatorCosmetics, gimmick, survivorName }) {

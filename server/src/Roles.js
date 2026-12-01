@@ -9,7 +9,7 @@ const ROLES = [
   {
     id: 'hincha',
     name: 'Hincha Cantarín del Barrio',
-    tagline: 'Gritos, comida y carrera en grupo',
+    tagline: 'Gritos, comida y maratón grupal',
     card: 'grito_animo',
     pool: ['acetilcolina', 'goyslop', 'chicharron', 'rodar'],
   },
@@ -23,7 +23,7 @@ const ROLES = [
   {
     id: 'quijote',
     name: 'Gerente Quijote del Paradero',
-    tagline: 'Lanzas, garras y trucos raros',
+    tagline: 'Lanzas, garras y mañas raras',
     card: 'lanza_quijote',
     pool: ['astral_claw', 'paraguayizador', 'cascara_platano', 'red_mist'],
   },

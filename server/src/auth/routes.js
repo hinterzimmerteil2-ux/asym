@@ -66,7 +66,7 @@ async function handleOAuthCallback(provider, req, res, url) {
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
   if (!code || !state || !consumeState(state)) {
-    respondError(res, 400, 'Solicitud de login inválida o expirada. Intentá de nuevo.');
+    respondError(res, 400, 'Solicitud de login inválida o vencida. Intenta de nuevo, causa.');
     return;
   }
   try {
@@ -114,12 +114,12 @@ function handleUpdateDisplayName(req, res) {
     try {
       const session = verifyToken(parsed.token);
       if (!session) {
-        respondError(res, 401, 'Sesión inválida o expirada. Inicia sesión de nuevo.');
+        respondError(res, 401, 'Sesión inválida o vencida, ya fue. Inicia sesión de nuevo.');
         return;
       }
       const displayName = cleanText(parsed.displayName, DISPLAY_NAME_MAX_LENGTH + 1);
       if (!displayName) {
-        respondError(res, 400, 'El nombre no puede estar vacío.');
+        respondError(res, 400, 'Ponle nombre, no puede estar vacío.');
         return;
       }
       if (displayName.length > DISPLAY_NAME_MAX_LENGTH) {
@@ -139,7 +139,7 @@ function handleUpdateDisplayName(req, res) {
       res.end(JSON.stringify({ token, displayName }));
     } catch (err) {
       console.error('Error actualizando nombre:', err.message);
-      respondError(res, 500, 'No se pudo actualizar el nombre.');
+      respondError(res, 500, 'No se pudo actualizar el nombre. Ni modo.');
     }
   });
 }

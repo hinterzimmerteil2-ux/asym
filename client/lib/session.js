@@ -37,7 +37,7 @@ export async function loginAsGuest(displayName) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ displayName }),
   });
-  if (!response.ok) throw new Error('No se pudo crear la sesión de invitado.');
+  if (!response.ok) throw new Error('No se pudo crear la sesión de invitado. Ni modo.');
   const data = await response.json();
   storeSession(data.token, data.displayName);
   return data.token;
@@ -54,7 +54,7 @@ export async function updateDisplayName(token, newDisplayName) {
     body: JSON.stringify({ token, displayName: newDisplayName }),
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || 'No se pudo actualizar el nombre.');
+  if (!response.ok) throw new Error(data.error || 'No se pudo actualizar el nombre. Ni modo.');
   // El nombre viaja embebido en el JWT, así que el servidor devuelve un
   // token nuevo ya firmado con el nombre actualizado, hay que reemplazar
   // el viejo o las próximas conexiones seguirían mandando el nombre

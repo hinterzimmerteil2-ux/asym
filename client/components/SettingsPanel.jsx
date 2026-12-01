@@ -84,7 +84,7 @@ export default function SettingsPanel({ onClose, lang, onLang, langs = [] }) {
           <ul style={styles.list}>
             {describe(q).map((l) => <li key={l}>{l}</li>)}
           </ul>
-          <p style={styles.hint}>0.025 es el nivel más bajo: sacrifica casi todo lo visual para ganar rendimiento. Si tu equipo va lento, baja este valor.</p>
+          <p style={styles.hint}>0.025 es el nivel más bajo: sacrifica casi todo lo visual a cambio de rendimiento. Si tu PC va como carreta, baja este valor.</p>
           <label style={styles.check}>
             <input type="checkbox" checked={s.auto} onChange={(e) => setSettings({ auto: e.target.checked })} />
             Calidad automática (baja sola si los FPS caen)
@@ -126,16 +126,16 @@ export default function SettingsPanel({ onClose, lang, onLang, langs = [] }) {
           {shownMode !== 'keyboard' && (
             <button type="button" onClick={() => { setTouchEdit(true); onClose(); }} style={{ ...styles.reset, marginTop: 10 }}>Editar botones táctiles</button>
           )}
-          {shownMode !== 'keyboard' && <p style={styles.hint}>Coloca cada botón y el joystick donde te quede cómodo, por ejemplo el salto junto al pulgar izquierdo. Se guarda por separado en horizontal y vertical. Desde la sala de espera aparecen todos los botones.</p>}
+          {shownMode !== 'keyboard' && <p style={styles.hint}>Pon cada botón y el joystick donde te quede cómodo, por ejemplo el salto junto al pulgar izquierdo, que es el que más sufre. Se guarda por separado en horizontal y vertical. En la sala de espera salen todos los botones.</p>}
           <p style={styles.hint}>{`Detectado ahora: ${MODES.find((m) => m[0] === detected)[1]}`}</p>
-          <p style={styles.hint}>Táctil muestra el joystick y los botones en pantalla. Mixto los muestra y además deja usar teclado y ratón. Si la detección se equivoca, elige el tipo aquí y la detección se desactiva sola; vuelve a marcarla para detectar de nuevo. Si tu equipo no tiene teclado, como una pizarra táctil, elige Táctil.</p>
+          <p style={styles.hint}>Táctil muestra el joystick y los botones en pantalla. Mixto los muestra y además deja usar teclado y ratón. Si la detección se equivoca (pasa), elige el tipo aquí y la detección se apaga sola; márcala otra vez para detectar de nuevo. Si tu equipo no tiene teclado, como una pizarra táctil, elige Táctil.</p>
         </div>
 
         <h3 style={styles.section}>Sonido</h3>
         <div style={styles.card}>
           <div style={styles.rowTop}><span>Volumen de sonidos</span><span>{Math.round((s.sfx ?? 0.6) * 100)}%</span></div>
           <input type="range" min="0" max="1" step="0.05" value={s.sfx ?? 0.6} onChange={(e) => setSettings({ sfx: parseFloat(e.target.value) })} style={{ width: '100%' }} />
-          <p style={styles.hint}>Pasos, lanzas clavadas y curas se oyen según la distancia y el piso. A 0% se silencian.</p>
+          <p style={styles.hint}>Pasos, lanzas clavadas y curas se oyen según distancia y piso. A 0% todo en silencio.</p>
         </div>
 
         <h3 style={styles.section}>Modo de teclas</h3>
@@ -150,13 +150,13 @@ export default function SettingsPanel({ onClose, lang, onLang, langs = [] }) {
               </div>
             </div>
           ))}
-          <p style={styles.hint}>Alternar: pulsas para activar y vuelves a pulsar para desactivar. Mantener: activo solo mientras lo pulsas. Mixto: un toque rápido alterna y mantenerlo funciona como pulsar.</p>
+          <p style={styles.hint}>Alternar: pulsas para activar y pulsas otra vez para apagar. Mantener: activo solo mientras aprietas. Mixto: un toque rápido alterna y mantenerlo funciona como mantener.</p>
         </div>
 
         <h3 style={styles.section}>Controles (haz clic y pulsa la nueva tecla)</h3>
         <KeybindsEditor />
 
-        <p style={styles.hint}>El idioma se cambia con los botones es / en / de de arriba a la derecha.</p>
+        <p style={styles.hint}>El idioma se cambia con los botones es / en / de arriba a la derecha. Sin misterio.</p>
       </div>
     </div>
   );

@@ -77,7 +77,7 @@ const VMODES = ['azul', 'blanca', 'negra'];
 const CHAT_EVERY_MS = 650;
 
 const CHAT_GOOD = [
-  'Estás haciendo un buen trabajo',
+  'Lo estás haciendo bien, campeón',
   'Respira, ya casi',
   'Hoy te ves muy bien',
   'Tu mamá estaría orgullosa',
@@ -96,7 +96,7 @@ const CHAT_BAD = [
   'Olvidaste algo en casa',
   'Hasta la tele te ignora',
   'Tu cafetera te extraña menos de lo que crees',
-  'Ya nadie contesta tus mensajes',
+  'Te dejaron en visto otra vez',
 ];
 
 function isActive(room) {

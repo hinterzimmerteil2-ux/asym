@@ -70,7 +70,7 @@ const httpServer = http.createServer((req, res) => {
     require('./community').ensureMap(wanted).catch(() => false).then(() => {
       const layout = GameMap.getLayoutCopy(wanted);
       res.writeHead(layout ? 200 : 404, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(layout ? { layout } : { error: 'Ese mapa no existe' }));
+      res.end(JSON.stringify(layout ? { layout } : { error: 'Ese mapa no existe, pe.' }));
     });
     return;
   }
@@ -178,7 +178,7 @@ wss.on('connection', (ws, req) => {
         }
         const session = verifyToken(token);
         if (!session) {
-          ws.send(encode(MessageType.ERROR, { message: 'Sesión inválida o expirada. Inicia sesión de nuevo.' }));
+          ws.send(encode(MessageType.ERROR, { message: 'Sesión inválida o vencida, ya fue. Inicia sesión de nuevo.' }));
           return;
         }
         playerId = session.userId;
@@ -315,11 +315,11 @@ wss.on('connection', (ws, req) => {
         const room = roomManager.getRoom(currentRoomId);
         if (!room) return;
         if (room.hostId !== playerId) {
-          ws.send(encode(MessageType.ERROR, { message: 'Solo el host puede iniciar la partida' }));
+          ws.send(encode(MessageType.ERROR, { message: 'Solo el host puede iniciar la partida, pe' }));
           return;
         }
         if (room.players.size < 2) {
-          ws.send(encode(MessageType.ERROR, { message: 'Hace falta al menos 1 Curador y 1 Paciente para empezar' }));
+          ws.send(encode(MessageType.ERROR, { message: 'Sin 1 Curador y 1 Paciente como mínimo no hay partida' }));
           return;
         }
         room.startMatch();

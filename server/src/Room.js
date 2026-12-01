@@ -1368,11 +1368,11 @@ class Room {
    */
   setAsymRole(requesterId, targetPlayerId) {
     if (this.phase !== 'lobby') {
-      this.sendTo(requesterId, MessageType.ERROR, { message: 'Solo se puede cambiar el rol antes de iniciar la partida' });
+      this.sendTo(requesterId, MessageType.ERROR, { message: 'Solo puedes cambiar el rol antes de iniciar la partida. Tarde, causa.' });
       return;
     }
     if (requesterId !== this.hostId || this.isDefault) {
-      this.sendTo(requesterId, MessageType.ERROR, { message: this.isDefault ? 'En las salas predeterminadas el Curador se vota' : 'Solo el host puede asignar quién es el Curador' });
+      this.sendTo(requesterId, MessageType.ERROR, { message: this.isDefault ? 'En las salas predeterminadas el Curador se vota' : 'Solo el host decide quién es el Curador. Calma, causa.' });
       return;
     }
     if (targetPlayerId === 'random') {
@@ -1381,7 +1381,7 @@ class Room {
     }
     const target = this.players.get(targetPlayerId);
     if (!target) {
-      this.sendTo(requesterId, MessageType.ERROR, { message: 'Ese jugador ya no está en la sala' });
+      this.sendTo(requesterId, MessageType.ERROR, { message: 'Ese jugador ya se esfumó de la sala.' });
       return;
     }
     for (const [id, p] of this.players) {
@@ -1400,7 +1400,7 @@ class Room {
    */
   selectCharacter(playerId, characterId) {
     if (this.phase !== 'lobby') {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'Solo se puede elegir personaje antes de iniciar la partida' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Personaje solo se elige antes de iniciar la partida. Ya fue.' });
       return;
     }
     const player = this.players.get(playerId);
@@ -1410,7 +1410,7 @@ class Room {
     }
     const validIds = Characters.getUnlockedCharacterIds();
     if (!validIds.includes(characterId)) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'Ese personaje no existe' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Ese personaje no existe, pe.' });
       return;
     }
     player.characterId = characterId;
@@ -1674,19 +1674,19 @@ class Room {
 
   setMap(requesterId, mapId, loaded, seed) {
     if (!loaded && !GameMap.MAPS[mapId] && typeof mapId === 'string' && mapId.startsWith('c_')) {
-      require('./community').ensureMap(mapId).then(() => this.setMap(requesterId, mapId, true)).catch(() => this.sendTo(requesterId, MessageType.ERROR, { message: 'Ese mapa no existe' }));
+      require('./community').ensureMap(mapId).then(() => this.setMap(requesterId, mapId, true)).catch(() => this.sendTo(requesterId, MessageType.ERROR, { message: 'Ese mapa no existe, pe.' }));
       return;
     }
     if (this.phase !== 'lobby') {
-      this.sendTo(requesterId, MessageType.ERROR, { message: 'Solo se puede cambiar el mapa antes de iniciar la partida' });
+      this.sendTo(requesterId, MessageType.ERROR, { message: 'Solo se puede cambiar el mapa antes de iniciar la partida. Ni modo.' });
       return;
     }
     if (requesterId !== this.hostId || this.isDefault) {
-      this.sendTo(requesterId, MessageType.ERROR, { message: this.isDefault ? 'En las salas predeterminadas el mapa se vota' : 'Solo el host puede elegir el mapa' });
+      this.sendTo(requesterId, MessageType.ERROR, { message: this.isDefault ? 'En las salas predeterminadas el mapa se vota' : 'Solo el host elige el mapa, calma.' });
       return;
     }
     if (!GameMap.MAPS[mapId]) {
-      this.sendTo(requesterId, MessageType.ERROR, { message: 'Ese mapa no existe' });
+      this.sendTo(requesterId, MessageType.ERROR, { message: 'Ese mapa no existe, pe.' });
       return;
     }
     this.mapId = mapId;
@@ -2899,7 +2899,7 @@ class Room {
       return;
     }
     if (!curador || !curador.isAsymRole) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'Solo el Curador puede usar habilidades' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Solo el Curador usa habilidades, tú no, causa.' });
       return;
     }
 
@@ -2917,7 +2917,7 @@ class Room {
     const index = skillIndex === 'melee' ? 'melee' : Number.isInteger(skillIndex) ? skillIndex : 0;
     const skill = index === 'melee' ? Characters.GENERIC_MELEE : skills[index];
     if (!skill) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'Esa habilidad no existe' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Esa habilidad no existe, pe.' });
       return;
     }
 
@@ -3791,7 +3791,7 @@ class Room {
     }
     if (Towers.pick(this, playerId, entity, target ? bestD : Infinity)) return;
     if (!target) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'No hay un Módulo cerca' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Ni un Módulo a la vista' });
       return;
     }
     const holder = this.gameState.moduleCarry[target];
@@ -3958,7 +3958,7 @@ class Room {
       return;
     }
     if (!entity.hand[index].options.includes(cardId)) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'Esa carta no está entre tus opciones' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Esa carta no te tocó, no te pases.' });
       return;
     }
     this.takeCard(playerId, entity, index, cardId);
@@ -4046,7 +4046,7 @@ class Room {
 
     const player = this.players.get(playerId);
     if (!player || player.isAsymRole) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'Solo los Pacientes pueden usar cartas' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Solo los Pacientes usan cartas, no te metas.' });
       return;
     }
     if (this.gameState.patients[playerId]?.status !== 'alive') return;
@@ -4060,7 +4060,7 @@ class Room {
 
     const slot = entity.hand[slotIndex];
     if (!slot || !slot.chosen) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'Primero elige una carta para ese slot' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Primero elige una carta para ese slot, causa.' });
       return;
     }
 
@@ -4319,7 +4319,7 @@ class Room {
       return;
     }
     if (!curador || !curador.isAsymRole) {
-      this.sendTo(curadorId, MessageType.ERROR, { message: 'Solo el Curador puede curar' });
+      this.sendTo(curadorId, MessageType.ERROR, { message: 'Curar es cosa del Curador, no tuya.' });
       return;
     }
     const now = this.clock();
@@ -4376,16 +4376,16 @@ class Room {
     }
 
     if (this.gameState.moduleCarry && this.gameState.moduleCarry[objectId]) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'Alguien lleva ese Módulo' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Ese Módulo ya lo lleva otro' });
       return;
     }
     const objectPos = this.gameState.selfDamageObjectPositions[objectId];
     if (!objectPos) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'Ese objeto no existe' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Ese objeto no existe, pe.' });
       return;
     }
     if (distanceBetween(playerEntity, objectPos) > INTERACTION_RADIUS) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'Estás demasiado lejos de ese objeto' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Estás lejísimos de ese objeto, acércate.' });
       return;
     }
     if (Status.blocksSkills(playerEntity, now)) return;
@@ -4395,15 +4395,15 @@ class Room {
       return;
     }
     if (lock && now < lock.until && Math.hypot(objectPos.x - lock.x, objectPos.z - lock.z) <= lock.r) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'Módulo desinfectado, espera un momento' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Módulo recién desinfectado, aguanta un ratito' });
       return;
     }
     if (playerEntity.carry || playerEntity.carryTower) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'Suelta el Módulo que llevas para usarlo' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Suelta tu Módulo si quieres usar este' });
       return;
     }
     if (this.gameState.moduleRelocate && this.gameState.moduleRelocate[objectId]) {
-      this.sendTo(playerId, MessageType.ERROR, { message: 'Ese Módulo se está reiniciando' });
+      this.sendTo(playerId, MessageType.ERROR, { message: 'Ese Módulo sigue reiniciando, calma' });
       return;
     }
     this.takeOverModule(objectId, playerId, now);
@@ -4750,7 +4750,7 @@ class Room {
    */
   returnToLobby(requesterId) {
     if (requesterId !== this.hostId) {
-      this.sendTo(requesterId, MessageType.ERROR, { message: 'Solo el host puede volver al lobby' });
+      this.sendTo(requesterId, MessageType.ERROR, { message: 'Solo el host puede volver al lobby, pe' });
       return;
     }
     this.gameState.gameOver = false;

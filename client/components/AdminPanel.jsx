@@ -71,8 +71,8 @@ export default function AdminPanel({ players, myPlayerId, isHost, phase, cards, 
 
         {tab === 'op' && (
           <div style={styles.body}>
-            <div style={styles.hint}>Los OP pueden abrir este panel y dar cartas o habilidades.</div>
-            {humans.filter((p) => p.id !== myPlayerId).length === 0 && <div style={styles.hint}>No hay otros jugadores.</div>}
+            <div style={styles.hint}>Los OP abren este panel y reparten cartas o habilidades como si nada.</div>
+            {humans.filter((p) => p.id !== myPlayerId).length === 0 && <div style={styles.hint}>Aquí no hay nadie más.</div>}
             {humans.filter((p) => p.id !== myPlayerId).map((p) => (
               <label key={p.id} style={styles.row}>
                 <input type="checkbox" checked={Boolean(p.op)} onChange={(e) => onOp(p.id, e.target.checked)} />
@@ -85,8 +85,8 @@ export default function AdminPanel({ players, myPlayerId, isHost, phase, cards, 
 
         {tab === 'time' && (
           <div style={styles.body}>
-            {phase !== 'action' && <div style={styles.hint}>El tiempo se cambia durante la partida.</div>}
-            <div style={styles.subTitle}>Tiempo restante hasta que acabe la partida</div>
+            {phase !== 'action' && <div style={styles.hint}>El tiempo se cambia cuando la partida ya empezó.</div>}
+            <div style={styles.subTitle}>Lo que falta para que termine la partida</div>
             <div style={styles.chips}>
               {[30, 60, 180, 300, 600, 1200].map((v) => (
                 <button key={v} type="button" onClick={() => { setTimeSec(v); setTimeInf(false); }} style={styles.chip(!timeInf && timeSec === v)}>{v >= 60 ? `${v / 60} min` : `${v} s`}</button>
@@ -132,7 +132,7 @@ export default function AdminPanel({ players, myPlayerId, isHost, phase, cards, 
 
         {tab !== 'op' && tab !== 'time' && (
           <div style={styles.body}>
-            {phase !== 'action' && <div style={styles.hint}>Las habilidades se dan durante la partida.</div>}
+            {phase !== 'action' && <div style={styles.hint}>Las habilidades se dan con la partida en marcha.</div>}
             <div style={styles.subTitle}>Dar a</div>
             <div style={styles.chips}>
               <label style={styles.chip(all)}>
@@ -222,7 +222,7 @@ export default function AdminPanel({ players, myPlayerId, isHost, phase, cards, 
             ) : (
               <>
             <div style={styles.subTitle}>{tab === 'skills' ? 'Tecla' : 'Casilla'}</div>
-            <div style={styles.hint}>Hasta 10 casillas de carta y 8 de habilidad. Si eliges una que aún no existe, se añade al final.</div>
+            <div style={styles.hint}>Hasta 10 casillas de carta y 8 de habilidad. Si eliges una que aún no existe, se añade al final sin preguntar.</div>
             <div style={styles.chips}>
               {Array.from({ length: maxSlot }).map((_, i) => (
                 <button key={i} type="button" onClick={() => setSlot(i)} style={styles.chip(slot === i)}>{slotLabel(i)}</button>

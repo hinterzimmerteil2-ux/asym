@@ -485,12 +485,12 @@ export default function MapEditorPage() {
 
   async function handleLoad() {
     if (!loadId) return;
-    if ((platforms.length || selfDamageObjects.length || collisionObjects.length) && !window.confirm('Esto reemplaza lo que tienes ahora en el editor. ¿Continuar?')) return;
+    if ((platforms.length || selfDamageObjects.length || collisionObjects.length) && !window.confirm('Esto pisa lo que tienes en el editor. ¿Seguimos?')) return;
     setLoadStatus('loading');
     try {
       const res = await fetch(`${SERVER_URL}/maps/layout?id=${encodeURIComponent(loadId)}`);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'No se pudo cargar el mapa.');
+      if (!res.ok) throw new Error(data.error || 'El mapa se negó a cargar.');
       const l = data.layout;
       setMapHalf(l.halfSize || 60);
       setAllowOverlap(l.allowModuleOverlap === true);
@@ -542,7 +542,7 @@ export default function MapEditorPage() {
       return;
     }
     if (selfDamageObjects.length === 0 && collisionObjects.length === 0 && platforms.length === 0) {
-      setSaveStatus({ error: 'El mapa está vacío, colocá al menos un objeto antes de guardar.' });
+      setSaveStatus({ error: 'Mapa vacío como pasillo de noche. Coloca al menos un objeto antes de guardar.' });
       return;
     }
     setSaveStatus('saving');
@@ -554,7 +554,7 @@ export default function MapEditorPage() {
         body: JSON.stringify(layout),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'No se pudo guardar el mapa.');
+      if (!res.ok) throw new Error(data.error || 'El mapa no quiso guardarse.');
       setSaveStatus('saved');
     } catch (err) {
       setSaveStatus({ error: err.message });
@@ -663,7 +663,7 @@ export default function MapEditorPage() {
               })}
             </select>
             <button style={styles.toolButton(false, '#62c9a0')} onClick={handleLoad} disabled={!loadId || loadStatus === 'loading'}>{loadStatus === 'loading' ? 'Cargando...' : 'Cargar en el editor'}</button>
-            {loadStatus === 'done' && <p style={styles.saveSuccess}>✓ Cargado como copia: puedes cambiarlo y guardarlo con otro nombre.</p>}
+            {loadStatus === 'done' && <p style={styles.saveSuccess}>✓ Cargado como copia: toquetea lo que quieras y guárdalo con otro nombre.</p>}
             {loadStatus && loadStatus.error && <p style={styles.saveError}>{loadStatus.error}</p>}
           </div>
           <div style={styles.toolGroup}>
@@ -718,7 +718,7 @@ export default function MapEditorPage() {
                 </select>
               </label>
               <label style={styles.countLine}><input type="checkbox" checked={prefabRot} onChange={(e) => setPrefabRot(e.target.checked)} /> Girar 90°</label>
-              <p style={styles.countLine}>Cada mueble son bloques pequeños sueltos: edítalos o bórralos uno a uno con la herramienta Editar.</p>
+              <p style={styles.countLine}>Cada mueble es un montón de bloques sueltos: edítalos o bórralos uno a uno con la herramienta Editar.</p>
             </div>
           )}
 
@@ -1106,7 +1106,7 @@ export default function MapEditorPage() {
           <div style={styles.exportCard} onClick={(e) => e.stopPropagation()}>
             <h3 style={styles.exportTitle}>Layout exportado</h3>
             <p style={styles.exportHint}>
-              Copiá este bloque y pegalo como una nueva entrada en <code>MAPS</code> dentro de{' '}
+              Copia este bloque y pégalo como entrada nueva en <code>MAPS</code> dentro de{' '}
               <code>server/src/GameMap.js</code>. Esto NO se aplica automáticamente al juego -
               es un layout generado, listo para copiar a mano.
             </p>

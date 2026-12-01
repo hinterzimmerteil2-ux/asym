@@ -25,7 +25,7 @@ export default function HelpPanel({ characters, cards, onClose }) {
           </div>
           <button type="button" onClick={onClose} style={btn.icon(false)} aria-label="Cerrar">×</button>
         </div>
-        <p style={styles.note}>Las teclas se cambian en Ajustes.</p>
+        <p style={styles.note}>Si las teclas no te cuadran, Ajustes.</p>
 
         {tab === 'skills' && (
           <div style={styles.body}>
@@ -49,7 +49,7 @@ export default function HelpPanel({ characters, cards, onClose }) {
                 <SkillIcon id="golpe_aturdidor" size={28} />
                 <div style={styles.itemBody}>
                   <div style={styles.itemName}>Atún Medicinal <span style={styles.itemKey}>G</span></div>
-                  <div style={styles.itemText}>Cura y aturde 1.2s al Paciente frente a ti si se está moviendo.</div>
+                  <div style={styles.itemText}>Cura al Paciente de frente y lo aturde 1.2s si se mueve.</div>
                 </div>
               </div>
             </section>
@@ -73,7 +73,7 @@ export default function HelpPanel({ characters, cards, onClose }) {
                 ))}
               </section>
             ))}
-            {Object.keys(decks).length === 0 && <p style={styles.note}>Ninguna carta coincide.</p>}
+            {Object.keys(decks).length === 0 && <p style={styles.note}>Ni rastro de esa carta.</p>}
           </div>
         )}
       </div>

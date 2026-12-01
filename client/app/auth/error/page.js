@@ -6,7 +6,7 @@ import { Suspense } from 'react';
 
 function ErrorContent() {
   const searchParams = useSearchParams();
-  const message = searchParams.get('message') || 'Ocurrió un error al iniciar sesión.';
+  const message = searchParams.get('message') || 'Algo falló al iniciar sesión.';
   return (
     <main style={styles.main}>
       <div style={styles.card}>

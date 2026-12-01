@@ -113,7 +113,7 @@ function SideEditor({ side, list, setList, max, library }) {
 
   return (
     <div style={{ marginTop: 8 }}>
-      <p style={style.line}>Skills para {label}: {list.length}/{max}{side === 'healer' ? ' (reemplazan las ranuras 1, 2, 3, 4 del Healer en este mapa)' : ' (aparecen como opciones de carta en este mapa)'}</p>
+      <p style={style.line}>Skills para {label}: {list.length}/{max}{side === 'healer' ? ' (reemplazan las ranuras 1, 2, 3, 4 del Curador en este mapa)' : ' (aparecen como opciones de carta en este mapa)'}</p>
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
         <button disabled={list.length >= max} onClick={() => add()}>+ Skill</button>
         <button onClick={() => (lib ? setLib(null) : openLibrary())}>{lib ? 'Cerrar biblioteca' : 'Biblioteca'}</button>
@@ -121,7 +121,7 @@ function SideEditor({ side, list, setList, max, library }) {
       {msg && <p style={{ ...style.line, color: '#f0b429' }}>{msg}</p>}
       {lib && (
         <div style={{ marginTop: 4, maxHeight: 160, overflowY: 'auto', border: '1px solid #3d4a42', borderRadius: 2, padding: 4 }}>
-          {lib.length === 0 && <p style={style.line}>Todavía no hay skills publicadas.</p>}
+          {lib.length === 0 && <p style={style.line}>Ni una skill publicada todavía.</p>}
           {lib.map((x) => (
             <div key={x.id} style={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 12 }}>
               <span style={{ flex: 1, minWidth: 0 }}>{x.name}, {x.author}</span>
