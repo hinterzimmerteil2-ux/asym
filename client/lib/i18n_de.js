@@ -247,7 +247,7 @@ export const DE = [
 "Du wirfst eine Schale 3 Einheiten weit (2 Nutzungen); das Werfen verlangsamt dich 0,9 s. Sie hält 1 Minute: Sie startet mit 1 Leben und heilt sich um 1 pro Sekunde bis 61, dann verschwindet sie. Bei 31 und 61 Leben fällt sie eine Stufe: Der Heiler, der darauf tritt, stürzt 1, 1,5 oder 2 s lang und wird um 8, 14 oder 20 geheilt. Nach 2,5 s kannst auch du darüber stolpern.",
 "Wasser des Río Rímac",
 "Eine halb leere Flasche Rímac-Wasser. Sie durchnässt Patienten in der Nähe und hinterlässt eine Pfütze, die den Heiler heilen oder verletzen kann, je nachdem, wie es um ihn steht. Wer sie wählt, zahlt dafür.",
-"Eine Kali-Imitation vom Wühltisch. Drei Hiebe hintereinander, der letzte gnadenlos. Sie heilt dich, während sie verwundet.",
+"Eine Kali-Mimikry vom Wühltisch. Drei Hiebe hintereinander, der letzte gnadenlos. Sie heilt dich, während sie verwundet.",
 "Ein ganz normaler Hieb, der den Heiler betäubt. Kein Kleingedrucktes.",
 "Pongan Torero",
 "Ein Schrei, der die Karten aller in deiner Nähe auffrischt. Je weniger zuhören, desto mehr bekommst du selbst zurück.",
