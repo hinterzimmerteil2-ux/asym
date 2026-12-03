@@ -998,6 +998,14 @@ const PAIRS = [
 ["Gay extra al fallar","Extra Gay on miss"],
 ["Tamaño del mapa (mitad):","Map size (half):"],
 ["Ver hitboxes en la vista 3D","Show hitboxes in the 3D view"],
+["Primer golpe","First strike"],
+["Combo al Curador","Combo on the Healer"],
+["Golpe de gracia","Finishing blow"],
+["Cura doble","Double heal"],
+["Cura perfecta","Perfect heal"],
+["Intacto","Untouched"],
+["Al filo","Close shave"],
+["Mano rápida","Quick hands"],
 ];
 
 const MAPS = { 'en-GB': new Map(), de: new Map(), pie: new Map(), skb: new Map() };

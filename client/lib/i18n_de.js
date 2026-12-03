@@ -994,4 +994,12 @@ export const DE = [
 "Extra-Gay bei Fehlschlag",
 "Kartengröße (Hälfte):",
 "Hitboxen in der 3D-Ansicht zeigen",
+"Erster Treffer",
+"Kombo auf den Heiler",
+"Gnadenstoß",
+"Doppelte Heilung",
+"Perfekte Heilung",
+"Unversehrt",
+"Knapp davongekommen",
+"Flinke Hand",
 ];

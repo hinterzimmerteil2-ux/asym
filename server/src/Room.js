@@ -204,9 +204,14 @@ const DESGRACIA_AXES = {
   'Último en pie': 'k', 'Pacientes eliminados': 'k',
   'Auto-daño perfecto': 'j', 'Módulo entregado': 'j',
   'Pulso certero': 'i', 'Habilidad certera': 'i', 'Aturdiste a un Paciente': 'i',
+  'Lanza': 'i', 'Primer golpe': 'i', 'Combo al Curador': 'i', 'Golpe de gracia': 'i',
+  'Cura doble': 'j', 'Cura perfecta': 'j',
+  'Intacto': 'r', 'Al filo': 'k', 'Mano rápida': 'k',
 };
 const BOSS_DG_MUL = 3;
 const DG_TICK_MS = 30000;
+const DG_COMBO_MS = 4000;
+const DG_DOUBLE_CURE_MS = 3000;
 const DG_MILESTONES = [[60000, 6], [120000, 12], [180000, 20], [300000, 35], [420000, 50]];
 
 const SD_VARIANTS = {
@@ -1163,6 +1168,7 @@ class Room {
   markAdmin() {
     this.gameState.adminUsed = true;
     this.gameState.desgracias = {};
+    this.gameState.dgMem = null;
   }
 
   adminTargets(targets, requesterId) {
@@ -1863,6 +1869,7 @@ class Room {
     this.gameState.timeRemainingMs = GAME_DURATION_MS;
     this.gameState.gameOver = false;
     this.gameState.desgracias = {};
+    this.gameState.dgMem = null;
     this.gameState.adminUsed = false;
     this.gameState.timeFrozen = false;
     this.gameState.timeScale = 1;
@@ -4240,7 +4247,17 @@ class Room {
   }
 
   gainExacerbacion(entity, now) {
-    for (const [id, e] of Object.entries(this.gameState.entities)) if (e === entity) this.award(id, 5, 'Golpe al Curador');
+    for (const [id, e] of Object.entries(this.gameState.entities)) {
+      if (e !== entity) continue;
+      this.award(id, 5, 'Golpe al Curador');
+      const mem = this.gameState.dgMem || (this.gameState.dgMem = { hit: {}, firstHit: false, cure: 0 });
+      if (!mem.firstHit) {
+        mem.firstHit = true;
+        this.award(id, 10, 'Primer golpe');
+      }
+      if (mem.hit[id] && now - mem.hit[id] < DG_COMBO_MS) this.award(id, 3, 'Combo al Curador');
+      mem.hit[id] = now;
+    }
     const active = entity.exacerbacionUntil > now;
     entity.exacerbacionLevel = Math.min(EXACERBACION_MAX_LEVEL, (active ? entity.exacerbacionLevel : 0) + 1);
     entity.exacerbacionUntil = now + EXACERBACION_MS;
@@ -4341,8 +4358,12 @@ class Room {
     patient.hp = Math.min(patient.maxHp, patient.hp + this.scaleCure(targetEntity, CURE_AMOUNT * boost, now));
     if (targetEntity) this.exitAstral(targetEntity, now);
     this.award(curadorId, 3, 'Cura');
+    const mem = this.gameState.dgMem || (this.gameState.dgMem = { hit: {}, firstHit: false, cure: 0 });
+    if (mem.cure && now - mem.cure < DG_DOUBLE_CURE_MS) this.award(curadorId, 4, 'Cura doble');
+    mem.cure = now;
     if (patient.hp >= patient.maxHp) {
       patient.status = 'eliminated';
+      this.award(curadorId, 6, 'Golpe de gracia');
       this.onPatientFullyCured();
     }
     this.sendTo(curadorId, MessageType.CURE_RESULT, { targetPlayerId, newHp: patient.hp, status: patient.status });
@@ -4722,10 +4743,18 @@ class Room {
       } else if (player.isAsymRole) {
         if (curatorWon) this.award(playerId, 40, 'Victoria del Curador');
         if (eliminatedCount > 0) this.award(playerId, 6 * eliminatedCount, 'Pacientes eliminados');
+        if (curatorWon && eliminatedCount >= gsEnd.patientsInitialCount) this.award(playerId, 20, 'Cura perfecta');
+        if (curatorWon && gsEnd.timeRemainingMs > GAME_DURATION_MS * 0.4) this.award(playerId, 25, 'Mano rápida');
       } else {
         const status = patientResults[playerId]?.status;
         if (status === 'self_won') this.award(playerId, 40, 'Escapaste');
         else if (status === 'timeout') this.award(playerId, 15, 'Sobreviviste');
+        const pt = gsEnd.patients[playerId];
+        if (pt && (status === 'self_won' || status === 'timeout')) {
+          const ratio = pt.hp / pt.maxHp;
+          if (ratio <= 0.25) this.award(playerId, 10, 'Intacto');
+          else if (ratio > 0.4) this.award(playerId, 12, 'Al filo');
+        }
         if (lmsEnd && lmsEnd.survivorId === playerId && (status === 'self_won' || status === 'timeout')) this.award(playerId, 25, 'Último en pie');
         if (gsEnd.bossDefeated) this.award(playerId, 40, 'Jefe derrotado');
       }

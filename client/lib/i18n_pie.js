@@ -994,4 +994,12 @@ export const PIE = {
   992: 'h₁eǵ-s-trā gáy-s',
   993: 'meǵh₂-tos wélh₂-es (h₁méd-yo):',
   994: 'weid-e h₂ak̑-i-s trí-dʰ-ēs',
+  995: 'pr̥h₃-mós bʰlīg̑-tis',
+  996: 'sem-bʰlīg̑-tis h₂óyu dʰeh₁-tḗrei',
+  997: 'h₂entmos bʰlīg̑-tis',
+  998: 'dwiplos h₂óyu dʰeh₁-tis',
+  999: 'kom-pl̥h₁nós h₂óyu dʰeh₁-tis',
+  1000: 'n̥-teh₂g-tós',
+  1001: 'h₂éḱ-ri h₁én gʷíh₃u̯os',
+  1002: 'ǵʰés-r̥ h₁ōḱú-',
 };

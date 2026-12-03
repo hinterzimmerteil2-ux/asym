@@ -3145,3 +3145,18 @@ test('los bots del lobby se mueven, bailan y juegan a la mancha en lugar de qued
     Date.now = realNow;
   }
 });
+
+test('Desgracias: primer golpe, combo al Curador, cura doble y cierres de partida', () => {
+  const { room, e, clock } = setup();
+  room.gameState.desgracias = {};
+  room.gameState.dgMem = null;
+  room.gainExacerbacion(e.a, clock.t);
+  room.gainExacerbacion(e.a, clock.t + 1000);
+  room.gainExacerbacion(e.a, clock.t + 9000);
+  const a = room.gameState.desgracias.a;
+  assert.strictEqual(a['Primer golpe'], 10);
+  assert.strictEqual(a['Combo al Curador'], 3);
+  assert.strictEqual(a['Golpe al Curador'], 15);
+  room.gainExacerbacion(e.b, clock.t + 9500);
+  assert.strictEqual(room.gameState.desgracias.b['Primer golpe'], undefined);
+});
