@@ -1,8 +1,8 @@
 const CHARACTERS = {
-  vorhees_jason: {
-    id: 'vorhees_jason',
-    displayName: 'Vorhees Jason',
-    weaponName: 'Vara de hierbas medicinales',
+  yerbatero_casimiro: {
+    id: 'yerbatero_casimiro',
+    displayName: 'Yerbatero Casimiro',
+    weaponName: 'Atado de hierbas del mercado',
     unlockedByDefault: true,
     baseCooldownMs: 1000,
     skills: [
@@ -10,8 +10,8 @@ const CHARACTERS = {
         id: 'pulso_hierbas',
         type: 'zone',
         zoneKind: 'herbs',
-        name: 'Pulso de Hierbas',
-        description: 'Plantas un círculo de hierbas a tus pies por 6s. Los Pacientes dentro se curan de a poquito, pero quedan revelados.',
+        name: 'Ronda de Emoliente',
+        description: 'Echas un círculo de hierbas a tus pies por 6s. Los Pacientes dentro se curan de a poquito, pero quedan revelados: el olor delata.',
         keywords: ['bonificadora'],
         radius: 5,
         durationMs: 6000,
@@ -21,8 +21,8 @@ const CHARACTERS = {
       {
         id: 'somnifero_valeriana',
         type: 'gas',
-        name: 'Somnífero de Valeriana',
-        description: 'Lanzas un frasco a 6 de distancia. Deja una nube de 4.5s que ralentiza; quien la respire casi 1s se duerme 1.5s.',
+        name: 'Mate de Valeriana',
+        description: 'Lanzas un termo a 6 de distancia. La nube dura 4.5s y ralentiza; quien la respire casi 1s se duerme 1.5s, de puro relajado.',
         keywords: ['ofensiva'],
         reach: 6,
         radius: 3,
@@ -34,8 +34,8 @@ const CHARACTERS = {
       {
         id: 'raiz_atrayente',
         type: 'root',
-        name: 'Raíz Atrayente',
-        description: 'Sale una raíz en línea recta. Al primer Paciente que toque lo jala hacia ti y lo deja atrapado 1s.',
+        name: 'Raíz Terca',
+        description: 'Sale una raíz disparada en línea recta. Al primer Paciente que toque lo jala hacia ti y lo deja pegado 1s.',
         keywords: ['ofensiva'],
         speed: 18,
         range: 13,
@@ -47,8 +47,8 @@ const CHARACTERS = {
       {
         id: 'tonico_reforzado',
         type: 'boost',
-        name: 'Tónico Reforzado',
-        description: 'Tus curas por click valen doble por 5s y te curas 20 HP, pero andas más lento mientras dure.',
+        name: 'Siete Raíces',
+        description: 'Tus curas por click valen doble por 5s y te curas 20 HP, pero andas lento como lunes mientras dure.',
         keywords: ['bonificadora'],
         factor: 2,
         selfHeal: 20,
@@ -59,10 +59,10 @@ const CHARACTERS = {
       },
     ],
   },
-  enfermera_buenaventura: {
-    id: 'enfermera_buenaventura',
-    displayName: 'Enfermera Buenaventura',
-    weaponName: 'Jeringa de suero milagroso',
+  tecnica_rosalia: {
+    id: 'tecnica_rosalia',
+    displayName: 'Técnica Rosalía',
+    weaponName: 'Jeringa de la guardia nocturna',
     unlockedByDefault: true,
     baseCooldownMs: 800,
     skills: [
@@ -70,8 +70,8 @@ const CHARACTERS = {
         id: 'ronda_suero',
         type: 'zone',
         zoneKind: 'drip',
-        name: 'Ronda de Suero',
-        description: 'Clavas un gotero a tus pies por 8s. Cura de golpe a los Pacientes pegados a él, y quien pase cerca queda revelado.',
+        name: 'Suero de Guardia',
+        description: 'Clavas un gotero a tus pies por 8s. Cura de golpe a los Pacientes pegados a él, y quien pase cerca queda revelado. Aquí nadie duerme.',
         keywords: ['bonificadora'],
         radius: 3.5,
         burstRadius: 4,
@@ -82,8 +82,8 @@ const CHARACTERS = {
       {
         id: 'anestesia',
         type: 'dart',
-        name: 'Anestesia',
-        description: 'Disparas un dardo en línea recta. El Paciente que lo coma se ralentiza y a los 1.8s se desmaya 2s.',
+        name: 'Siesta Express',
+        description: 'Disparas un dardo en línea recta. Al Paciente que lo coma le entra el sueño: se ralentiza y a los 1.8s se desmaya 2s.',
         keywords: ['ofensiva'],
         speed: 28,
         range: 22,
@@ -96,8 +96,8 @@ const CHARACTERS = {
       {
         id: 'camilla_magnetica',
         type: 'gurney',
-        name: 'Camilla Magnética',
-        description: 'Lanzas una camilla que cruza el mapa en línea recta y se lleva a todos los Pacientes que pille.',
+        name: 'Camilla Fugitiva',
+        description: 'Lanzas una camilla que cruza el mapa en línea recta y se lleva a todos los Pacientes que pille, sin pedir permiso.',
         keywords: ['ofensiva'],
         speed: 11,
         range: 15,
@@ -107,8 +107,8 @@ const CHARACTERS = {
       {
         id: 'desinfectante',
         type: 'purge',
-        name: 'Desinfectante',
-        description: 'Anula las cartas activas y drena 40 de Flojera. Los Módulos cercanos quedan fuera de servicio 6s.',
+        name: 'Alcohol de 96',
+        description: 'Anula las cartas activas y drena 40 de Flojera. Los Módulos cercanos quedan fuera de servicio 6s. Arde, pero es por tu bien.',
         keywords: ['defensiva'],
         radius: 7,
         flojeraDrain: 40,
@@ -123,7 +123,7 @@ const GENERIC_MELEE = {
   id: 'golpe_aturdidor',
   type: 'melee_stun',
   name: 'Atún Medicinal',
-  description: 'Sostenido por cierta chica caballo',
+  description: 'Lata grande, pesca fresca y cero ternura',
   keywords: ['ofensiva'],
   radius: 1.1,
   reach: 1.3,
@@ -135,7 +135,7 @@ const GENERIC_MELEE = {
   hitBoostFactor: 1.06,
 };
 
-const DEFAULT_CHARACTER_ID = 'vorhees_jason';
+const DEFAULT_CHARACTER_ID = 'yerbatero_casimiro';
 
 function getCharacter(characterId) {
   return CHARACTERS[characterId] || CHARACTERS[DEFAULT_CHARACTER_ID];

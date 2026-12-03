@@ -364,20 +364,84 @@ export function CosmeticPieces({ slot, cosmetics }) {
   );
 }
 
-function HerbStaff() {
+function HerbBundle() {
   const ref = useRef();
   useFrame(({ clock }) => {
     if (ref.current) ref.current.rotation.z = Math.sin(clock.elapsedTime * 2.2) * 0.05;
   });
-  const leaves = [[0, 0.1, 0, 0], [0.12, 0.0, 0.06, 0.7], [-0.12, 0.02, -0.05, -0.7], [0.06, 0.12, -0.1, 0.3], [-0.07, 0.14, 0.1, -0.4]];
+  const stems = [[0, 0, 0.02], [0.05, 0.4, -0.06], [-0.05, -0.5, 0.05], [0.02, 0.15, 0.1], [-0.03, -0.2, -0.09], [0.06, 0.6, 0.02], [-0.06, -0.65, -0.03]];
+  const greens = ['#4fa86a', '#6fd58c', '#3f8f5a', '#86e0a0'];
   return (
-    <group ref={ref} position={[0, -0.72, 0.28]}>
-      <mesh position={[0, 0.45, 0]}><cylinderGeometry args={[0.035, 0.05, 1.9, 6]} /><meshStandardMaterial color="#6b4a2a" roughness={0.9} /></mesh>
-      <mesh position={[0, 1.18, 0]}><cylinderGeometry args={[0.07, 0.07, 0.1, 8]} /><meshStandardMaterial color="#c9b27a" roughness={0.8} /></mesh>
-      {leaves.map(([x, y, z, r], i) => (
-        <mesh key={i} position={[x, 1.42 + y, z]} rotation={[0, 0, r]}><coneGeometry args={[0.09, 0.42, 5]} /><meshStandardMaterial color={i % 2 ? '#4fa86a' : '#6fd58c'} roughness={0.7} /></mesh>
+    <group ref={ref} position={[0.07, -0.72, 0.26]} scale={0.8}>
+      {stems.map(([x, tilt, z], i) => (
+        <group key={i} position={[x * 0.4, 0.2, z * 0.4]} rotation={[z * 0.9, 0, -tilt * 0.22]}>
+          <mesh position={[0, 0.4, 0]}><cylinderGeometry args={[0.014, 0.02, 0.8, 5]} /><meshStandardMaterial color="#7a8f3a" roughness={0.9} /></mesh>
+          <mesh position={[0, 0.88, 0]}><coneGeometry args={[0.075 + (i % 3) * 0.015, 0.34, 5]} /><meshStandardMaterial color={greens[i % 4]} roughness={0.7} /></mesh>
+        </group>
       ))}
-      <mesh position={[0.1, 1.2, 0.05]}><sphereGeometry args={[0.07, 6, 5]} /><meshStandardMaterial color="#e0555f" roughness={0.6} /></mesh>
+      <mesh position={[0, 0.42, 0]}><torusGeometry args={[0.075, 0.018, 6, 12]} /><meshStandardMaterial color="#c8453b" roughness={0.8} /></mesh>
+      <mesh position={[0, 0.34, 0]}><torusGeometry args={[0.07, 0.014, 6, 12]} /><meshStandardMaterial color="#e8d9a8" roughness={0.9} /></mesh>
+      <mesh position={[0.08, 1.12, 0.04]}><sphereGeometry args={[0.055, 7, 6]} /><meshStandardMaterial color="#f2d154" roughness={0.6} /></mesh>
+      <mesh position={[-0.06, 1.05, -0.05]}><sphereGeometry args={[0.045, 7, 6]} /><meshStandardMaterial color="#e0555f" roughness={0.6} /></mesh>
+    </group>
+  );
+}
+
+function NightSyringe() {
+  const ref = useRef();
+  useFrame(({ clock }) => {
+    if (ref.current) ref.current.position.y = -0.72 + Math.sin(clock.elapsedTime * 2.6) * 0.012;
+  });
+  return (
+    <group ref={ref} position={[0, -0.72, 0.3]} rotation={[-1.2, 0, 0]} scale={1.5}>
+      <mesh position={[0, 0.4, 0]}><cylinderGeometry args={[0.075, 0.075, 0.56, 12]} /><meshStandardMaterial color="#e9f4f2" roughness={0.2} transparent opacity={0.75} /></mesh>
+      <mesh position={[0, 0.36, 0]}><cylinderGeometry args={[0.058, 0.058, 0.4, 10]} /><meshStandardMaterial color="#54e0c0" emissive="#1f9e86" emissiveIntensity={0.5} roughness={0.3} /></mesh>
+      <mesh position={[0, 0.7, 0]}><boxGeometry args={[0.24, 0.02, 0.07]} /><meshStandardMaterial color="#dfe6e8" roughness={0.5} /></mesh>
+      <mesh position={[0, 0.84, 0]}><cylinderGeometry args={[0.018, 0.018, 0.28, 6]} /><meshStandardMaterial color="#c9d1d4" roughness={0.5} /></mesh>
+      <mesh position={[0, 0.99, 0]}><cylinderGeometry args={[0.075, 0.075, 0.025, 12]} /><meshStandardMaterial color="#2aa79b" roughness={0.5} /></mesh>
+      <mesh position={[0, 0.08, 0]}><cylinderGeometry args={[0.03, 0.05, 0.1, 8]} /><meshStandardMaterial color="#2aa79b" roughness={0.5} /></mesh>
+      <mesh position={[0, -0.14, 0]}><cylinderGeometry args={[0.009, 0.009, 0.34, 6]} /><meshStandardMaterial color="#b9c0c8" metalness={0.8} roughness={0.25} /></mesh>
+    </group>
+  );
+}
+
+function CuratorWeapon({ charId }) {
+  return charId === 'tecnica_rosalia' ? <NightSyringe /> : <HerbBundle />;
+}
+
+function CuratorHeadgear({ charId }) {
+  if (charId === 'tecnica_rosalia') {
+    return (
+      <group>
+        <mesh position={[0, 0.25, -0.02]}><cylinderGeometry args={[0.215, 0.215, 0.1, 14]} /><meshStandardMaterial color="#f4f6f6" roughness={0.7} /></mesh>
+        <mesh position={[0, 0.215, -0.02]}><cylinderGeometry args={[0.222, 0.222, 0.022, 14]} /><meshStandardMaterial color="#2aa79b" roughness={0.6} /></mesh>
+        <mesh position={[0, 0.315, -0.02]}><sphereGeometry args={[0.11, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#f4f6f6" roughness={0.7} /></mesh>
+      </group>
+    );
+  }
+  return (
+    <group>
+      <mesh position={[0, 0.22, 0]}><cylinderGeometry args={[0.36, 0.36, 0.025, 16]} /><meshStandardMaterial color="#d9b86b" roughness={0.95} /></mesh>
+      <mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.17, 0.19, 0.16, 12]} /><meshStandardMaterial color="#cfa955" roughness={0.95} /></mesh>
+      <mesh position={[0, 0.26, 0]}><cylinderGeometry args={[0.195, 0.195, 0.04, 12]} /><meshStandardMaterial color="#b2412f" roughness={0.8} /></mesh>
+    </group>
+  );
+}
+
+function CuratorOutfit({ charId }) {
+  if (charId === 'tecnica_rosalia') {
+    return (
+      <group>
+        <mesh position={[0, 1.04, 0]}><boxGeometry args={[0.44, 0.62, 0.34]} /><meshStandardMaterial color="#f0f3f4" roughness={0.75} /></mesh>
+        <mesh position={[0, 1.04, 0.172]}><boxGeometry args={[0.04, 0.62, 0.006]} /><meshStandardMaterial color="#2aa79b" roughness={0.6} /></mesh>
+        <mesh position={[-0.12, 0.95, 0.172]}><boxGeometry args={[0.11, 0.1, 0.006]} /><meshStandardMaterial color="#d6dcde" roughness={0.7} /></mesh>
+      </group>
+    );
+  }
+  return (
+    <group>
+      <mesh position={[-0.12, 1.16, 0]}><boxGeometry args={[0.17, 0.5, 0.33]} /><meshStandardMaterial color="#7a3a2a" roughness={0.9} /></mesh>
+      <mesh position={[0.12, 1.16, 0]}><boxGeometry args={[0.17, 0.5, 0.33]} /><meshStandardMaterial color="#7a3a2a" roughness={0.9} /></mesh>
     </group>
   );
 }
@@ -1832,7 +1896,7 @@ const MoodFx = memo(function MoodFx({ mood }) {
   );
 });
 
-const PlayerBody = memo(function PlayerBody({ bodyRef, headRef, rig, lod, face, color, cosmetics, isCurator, wig, wpn, bar, held, holdRef, psd, psa, psr, psf }) {
+const PlayerBody = memo(function PlayerBody({ bodyRef, headRef, rig, lod, face, color, cosmetics, isCurator, charId, wig, wpn, bar, held, holdRef, psd, psa, psr, psf }) {
   return (
     <group ref={bodyRef}>
         {psd && <group userData={{ noFit: true }} position={[0.9, 0.1, -1.1]}><StarSpirit act={psa || 0} ready={Boolean(psr)} form={Boolean(psf)} /></group>}
@@ -1852,8 +1916,10 @@ const PlayerBody = memo(function PlayerBody({ bodyRef, headRef, rig, lod, face, 
           <mesh ref={(el) => { face.current.browR = el; }} position={[0.07, 0.075, 0.178]}><boxGeometry args={[0.07, 0.015, 0.02]} /><meshBasicMaterial color="#2a2320" /></mesh>
           </group>
           {wig && <group userData={{ noFit: true }}><WigPieces /></group>}
+          {isCurator && !(cosmetics && cosmetics.head) && <group userData={{ noFit: true }}><CuratorHeadgear charId={charId} /></group>}
           <group userData={{ noFit: true }} ref={(el) => { lod.current[7] = el; }}><CosmeticPieces slot="head" cosmetics={cosmetics} /></group>
         </group>
+        {isCurator && !(cosmetics && cosmetics.torso) && <group userData={{ noFit: true }}><CuratorOutfit charId={charId} /></group>}
         <group ref={(el) => { lod.current[2] = el; }}>
         <mesh position={[0, 0.78, 0]}><boxGeometry args={[0.42, 0.08, 0.32]} /><meshStandardMaterial color="#1b1d29" roughness={0.8} /></mesh>
         <mesh position={[0, 1.38, 0.152]}><boxGeometry args={[0.22, 0.06, 0.01]} /><meshStandardMaterial color="#e4c9a8" roughness={0.7} /></mesh>
@@ -1865,7 +1931,7 @@ const PlayerBody = memo(function PlayerBody({ bodyRef, headRef, rig, lod, face, 
         {[['armL', -0.275, 1.44, SKIN], ['armR', 0.275, 1.44, SKIN], ['legL', -0.105, 0.72, '#3a3d52'], ['legR', 0.105, 0.72, '#3a3d52']].map(([key, px, py, col]) => (
           <group key={key} ref={(el) => { rig.current[key] = el; }} position={[px, py, 0]}>
             <mesh position={[0, key.startsWith('leg') ? -0.35 : -0.355, 0]}><boxGeometry args={key.startsWith('leg') ? [0.19, 0.74, 0.24] : [0.17, 0.73, 0.2]} /><meshStandardMaterial color={col} roughness={0.6} /></mesh>
-            {key === 'armR' && isCurator && <group userData={{ noFit: true }}><HerbStaff /></group>}
+            {key === 'armR' && isCurator && <group userData={{ noFit: true }}><CuratorWeapon charId={charId} /></group>}
           </group>
         ))}
         <group userData={{ noFit: true }}>
@@ -1876,7 +1942,7 @@ const PlayerBody = memo(function PlayerBody({ bodyRef, headRef, rig, lod, face, 
   );
 });
 
-function PlayerCapsule({ playerId, entityState, color, isMe, isCurator, stunned, ragdoll, ghost, ghostOpacity = 0.65, cosmetics }) {
+function PlayerCapsule({ playerId, entityState, color, isMe, isCurator, charId, stunned, ragdoll, ghost, ghostOpacity = 0.65, cosmetics }) {
   const bodyRef = useRef();
   const lastPos = useRef([entityState.x, entityState.z]);
   const yaw = useRef(0);
@@ -2259,7 +2325,7 @@ function PlayerCapsule({ playerId, entityState, color, isMe, isCurator, stunned,
     <group ref={groupRef} position={targetPos.current} scale={entityState.scl || 1}>
       {entityState.chg && <ManaAura />}
       {entityState.gld && <GlideFx />}
-      <PlayerBody bodyRef={bodyRef} headRef={headRef} rig={rig} lod={lod} face={face} color={color} cosmetics={cosmetics} isCurator={isCurator} wig={Boolean(entityState.wig)} wpn={Boolean(entityState.wpn)} bar={Boolean(entityState.bar)} held={held} holdRef={holdRef} psd={Boolean(entityState.psd)} psa={entityState.psa || 0} psr={Boolean(entityState.psr)} psf={Boolean(entityState.psf)} />
+      <PlayerBody bodyRef={bodyRef} headRef={headRef} rig={rig} lod={lod} face={face} color={color} cosmetics={cosmetics} isCurator={isCurator} charId={charId} wig={Boolean(entityState.wig)} wpn={Boolean(entityState.wpn)} bar={Boolean(entityState.bar)} held={held} holdRef={holdRef} psd={Boolean(entityState.psd)} psa={entityState.psa || 0} psr={Boolean(entityState.psr)} psf={Boolean(entityState.psf)} />
       {ragdoll && entityState.rag && entityState.rag.p && <RagdollR6 entityState={entityState} color={color} />}
       {stunned && <StunHalo />}
       {entityState.mo && <MoodFx mood={entityState.mo} />}
@@ -5137,6 +5203,7 @@ export default function GameScene({
               color={color}
               isMe={playerId === myPlayerId}
               isCurator={phase === 'action' && Boolean(player.isAsymRole)}
+              charId={player.characterId}
               stunned={(stunnedIds || []).includes(playerId)}
               ragdoll={(ragdollIds || []).includes(playerId)}
               cosmetics={player.cosmetics}

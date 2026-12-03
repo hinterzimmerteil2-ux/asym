@@ -1015,7 +1015,7 @@ test('skills de Healer personalizadas reemplazan la ranura y funcionan', () => {
   const list = CustomCards.healerSkills('hsk');
   assert.strictEqual(list.length, 1);
   assert.strictEqual(list[0].type, 'pulse');
-  const merged = Characters.withOverride(Characters.getCharacter('vorhees_jason'), list);
+  const merged = Characters.withOverride(Characters.getCharacter('yerbatero_casimiro'), list);
   assert.strictEqual(merged[0].name, 'Superpulso');
   assert.strictEqual(merged[1].id, 'somnifero_valeriana');
 });
@@ -1647,7 +1647,7 @@ test('Raíz Atrayente: proyectil que arrastra y atrapa al primer Paciente', () =
 test('Anestesia: dardo que ralentiza y luego desmaya', () => {
   const { room, e, step } = setup();
   const Characters = require('../src/Characters');
-  room.players.get('c').characterId = 'enfermera_buenaventura';
+  room.players.get('c').characterId = 'tecnica_rosalia';
   curatorAt(e, room);
   e.a.x = 8; e.a.z = 0; e.a.y = 0;
   room.applyCuratorPulse('c', 1);
@@ -1660,7 +1660,7 @@ test('Anestesia: dardo que ralentiza y luego desmaya', () => {
 
 test('Camilla Magnética: se lleva a los Pacientes que toca', () => {
   const { room, e, step } = setup();
-  room.players.get('c').characterId = 'enfermera_buenaventura';
+  room.players.get('c').characterId = 'tecnica_rosalia';
   curatorAt(e, room);
   e.a.x = 4; e.a.z = 0; e.a.y = 0;
   room.applyCuratorPulse('c', 2);
@@ -1670,7 +1670,7 @@ test('Camilla Magnética: se lleva a los Pacientes que toca', () => {
 
 test('Desinfectante bloquea los Módulos cercanos', () => {
   const { room, e, sent, clock } = setup();
-  room.players.get('c').characterId = 'enfermera_buenaventura';
+  room.players.get('c').characterId = 'tecnica_rosalia';
   curatorAt(e, room);
   room.applyCuratorPulse('c', 3);
   assert.ok(room.gameState.moduleLock && room.gameState.moduleLock.until > clock.t);
