@@ -119,10 +119,13 @@ html[lang="x-skb"] *, html[lang="x-skb"] body { text-transform: uppercase !impor
   75% { --skx: -2; --sky: 2; }
   100% { --skx: -3; --sky: 1; }
 }
-html[lang="x-skb"] body { animation: skbTime 3s steps(1, end) infinite; text-shadow: calc(var(--skx) * 1px) calc(var(--sky) * 1px) 0 rgba(255, 60, 120, 0.8), calc(var(--skx) * -1px) calc(var(--sky) * -1px) 0 rgba(60, 200, 255, 0.8), 1px 1px 0 #6a4fc0, 2px 2px 0 #4a2fa0, 3px 3px 0 #3a2a78; }
+html[lang="x-skb"] body { animation: skbTime 3s steps(1, end) infinite; text-shadow: calc(var(--skx) * 1px) calc(var(--sky) * 1px) 0 rgba(255, 60, 120, 0.6), calc(var(--skx) * -1px) calc(var(--sky) * -1px) 0 rgba(60, 200, 255, 0.6), 1px 1px 0 #6a4fc0, 2px 2px 0 #4a2fa0, 3px 3px 0 #3a2a78; }
 :where(html.skb-shift[lang="x-skb"]) * { text-shadow: 5px 0 rgba(255, 60, 120, 0.9), -5px 0 rgba(60, 200, 255, 0.9), 0 4px 0 rgba(255, 220, 80, 0.7); }
+html[lang="x-skb"] [data-g]::before { content: attr(data-g); display: inline-block; width: 0; overflow: visible; white-space: nowrap; text-transform: none; font-weight: 400; font-style: normal; letter-spacing: 0; line-height: 1; font-size: 0.72em; color: #8fe3ff; text-shadow: 0 0 4px rgba(0, 0, 0, 0.9); transform: translateY(-1.35em); pointer-events: none; animation: skbGhost 3.5s ease-in-out infinite; }
+@keyframes skbGhost { 0% { opacity: 0; transform: translateY(-0.7em); } 18% { opacity: 1; transform: translateY(-1.35em); } 82% { opacity: 1; transform: translateY(-1.35em); } 100% { opacity: 0; transform: translateY(-1.9em); } }
 @media (prefers-reduced-motion: reduce) {
   html[lang="x-skb"] body { animation: none; }
+  html[lang="x-skb"] [data-g]::before { animation: none; }
 }
 
 @keyframes dealIn { from { opacity: 0; transform: translateY(28px) rotate(-3deg); } to { opacity: 1; transform: none; } }

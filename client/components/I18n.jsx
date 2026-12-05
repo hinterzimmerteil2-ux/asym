@@ -10,6 +10,7 @@ import AutoQuality from './AutoQuality';
 import { useSettings } from '../lib/settings';
 
 const ATTRS = ['title', 'placeholder', 'aria-label', 'alt'];
+const GHOST = [['es', 'ES'], ['en-GB', 'EN'], ['de', 'DE'], ['pie', 'PIE']];
 
 const makeRef = (node) => (typeof WeakRef === 'function' ? new WeakRef(node) : { deref: () => (node.isConnected === false ? undefined : node) });
 
@@ -29,6 +30,20 @@ export default function I18n() {
   const texts = useRef(new WeakMap());
   const attrs = useRef(new WeakMap());
   const tracked = useRef(new Set());
+  const phaseRef = useRef(0);
+
+  const ghostNode = (node, src) => {
+    const el = node.parentElement;
+    if (!el) return;
+    const t = src.trim();
+    const ok = langRef.current === 'skb' && el.childNodes.length === 1 && t.length > 1 && t.length < 44 && !skipped(node);
+    if (!ok) {
+      if (el.hasAttribute('data-g')) el.removeAttribute('data-g');
+      return;
+    }
+    if (/flex|grid/.test(getComputedStyle(el).display)) return;
+    el.setAttribute('data-g', translate(src, GHOST[phaseRef.current % GHOST.length][0]).trim());
+  };
 
   const applyText = (node) => {
     if (skipped(node)) return;
@@ -40,6 +55,7 @@ export default function I18n() {
     texts.current.set(node, { src, out });
     tracked.current.add(makeRef(node));
     if (out !== src) node.nodeValue = out;
+    ghostNode(node, src);
   };
 
   const applyAttrs = (el) => {
@@ -83,6 +99,7 @@ export default function I18n() {
         if (!rec) continue;
         rec.out = translate(rec.src, langRef.current);
         node.nodeValue = rec.out;
+        ghostNode(node, rec.src);
       } else {
         const map = attrs.current.get(node);
         if (!map) continue;
@@ -125,6 +142,7 @@ export default function I18n() {
     const el = document.documentElement;
     const id = setInterval(() => {
       if (document.hidden) return;
+      phaseRef.current += 1;
       shiftSkbBranch();
       retranslateAll();
       setRama((n) => n + 1);
@@ -158,7 +176,7 @@ export default function I18n() {
     <>
     {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} lang={lang} onLang={choose} langs={LANGS} />}
     {ui.fps && <FpsCounter />}
-    {lang === 'skb' && <div translate="no" style={{ position: 'fixed', left: '50%', bottom: 4, transform: 'translateX(-50%)', zIndex: 40, pointerEvents: 'none', fontSize: 11, letterSpacing: 2, color: '#cbb8ff', background: 'rgba(20, 12, 44, 0.7)', padding: '1px 8px', borderRadius: 3 }}>5D {skbWord('rama')} {rama}</div>}
+    {lang === 'skb' && <div translate="no" style={{ position: 'fixed', left: '50%', bottom: 4, transform: 'translateX(-50%)', zIndex: 40, pointerEvents: 'none', fontSize: 11, letterSpacing: 2, color: '#cbb8ff', background: 'rgba(20, 12, 44, 0.7)', padding: '1px 8px', borderRadius: 3 }}>5D {skbWord('rama')} {rama} {GHOST[rama % GHOST.length][1]}</div>}
     <AutoQuality />
     <div translate="no" style={{ position: 'fixed', top: 3, right: 3, zIndex: 500, display: 'flex', gap: 3 }}>
       <button type="button" onClick={() => setSettingsOpen(true)} title="Ajustes" aria-label="Ajustes" style={{ ...btn.secondary(false), padding: '3px 9px', fontSize: 13, background: 'rgba(19, 28, 34, 0.92)' }}>⚙</button>
