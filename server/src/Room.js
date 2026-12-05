@@ -2944,14 +2944,20 @@ class Room {
     let healedAny = false;
 
     if (skill.type === 'boost') {
-      curadorEntity.cureBoostUntil = now + skill.durationMs;
-      curadorEntity.cureBoostFactor = skill.factor;
+      if (skill.factor > 1) {
+        curadorEntity.cureBoostUntil = now + skill.durationMs;
+        curadorEntity.cureBoostFactor = skill.factor;
+      }
+      if (skill.sprintFactor) {
+        curadorEntity.sprintUntil = now + skill.durationMs;
+        curadorEntity.sprintFactor = skill.sprintFactor;
+      }
       if (skill.selfHeal) this.adjustCuratorHp(skill.selfHeal);
       if (skill.slowMs) Status.apply(curadorEntity, 'slow', skill.slowMs, now, { level: skill.slowLevel || 1 });
     } else if (skill.type === 'zone' || skill.type === 'gas' || skill.type === 'root' || skill.type === 'dart' || skill.type === 'gurney') {
       this.castFieldSkill(playerId, curadorEntity, skill, now, affectedPlayerIds);
       healedAny = affectedPlayerIds.length > 0 && skill.type === 'zone';
-    } else if (skill.type === 'stun' || skill.type === 'pull') {
+    } else if (skill.type === 'stun' || skill.type === 'pull' || skill.type === 'mark') {
       this.hitWindows.push({ kind: 'area', playerId, skill, index, endsAt: now + (skill.windowMs || HIT_WINDOW_MS) });
     } else if (skill.type === 'melee_stun') {
       this.hitWindows.push({ kind: 'melee', playerId, skill, index, endsAt: now + (skill.windowMs || HIT_WINDOW_MS) });
@@ -3006,7 +3012,7 @@ class Room {
 
     if (skill.lockMs) this.gameState.moduleLock = { until: now + skill.lockMs, x: curadorEntity.x, z: curadorEntity.z, r: skill.radius };
     const fieldTypes = ['zone', 'gas', 'root', 'dart', 'gurney'];
-    if (skill.type !== 'boost' && skill.type !== 'melee_stun' && skill.type !== 'stun' && skill.type !== 'pull' && !fieldTypes.includes(skill.type) && affectedPlayerIds.length === 0) this.endlag(playerId, curadorEntity, now);
+    if (skill.type !== 'boost' && skill.type !== 'melee_stun' && skill.type !== 'stun' && skill.type !== 'pull' && skill.type !== 'mark' && !fieldTypes.includes(skill.type) && affectedPlayerIds.length === 0) this.endlag(playerId, curadorEntity, now);
 
     if (skill.type === 'pulse' && skill.selfHeal) this.adjustCuratorHp(skill.selfHeal * affectedPlayerIds.length);
 
@@ -3024,7 +3030,7 @@ class Room {
     };
     this.broadcastPulse(pulseResult);
     if (healedAny) this.checkGameEndConditions();
-    if (skill.type === 'melee_stun' || skill.type === 'stun' || skill.type === 'pull') this.tickHitWindows(now);
+    if (skill.type === 'melee_stun' || skill.type === 'stun' || skill.type === 'pull' || skill.type === 'mark') this.tickHitWindows(now);
   }
 
   pulseHeal(playerId, targetId, amount, now) {
@@ -3050,7 +3056,7 @@ class Room {
     const half = this.getCurrentArea().halfSize;
     const clamp = (v) => Math.max(-half + 1, Math.min(half - 1, v));
     if (skill.type === 'zone') {
-      this.addZone({ kind: skill.zoneKind, skillId: skill.id, x: owner.x, z: owner.z, radius: skill.radius, ownerId: playerId, perSecond: skill.perSecond || 0, placedAt: now, until: now + skill.durationMs });
+      this.addZone({ kind: skill.zoneKind, skillId: skill.id, x: owner.x, z: owner.z, radius: skill.radius, ownerId: playerId, perSecond: skill.perSecond || 0, slowMs: skill.slowMs || 0, slowLevel: skill.slowLevel || 1, placedAt: now, until: now + skill.durationMs });
       if (skill.cureAmount) {
         for (const [id, patient] of Object.entries(this.gameState.patients)) {
           const e = this.gameState.entities[id];
@@ -3075,6 +3081,7 @@ class Room {
         const e = this.gameState.entities[id];
         if (!e || this.zoneDistance(e, zone) > zone.radius) continue;
         if (!this.isInvisible(e, now)) Status.apply(e, 'reveal', 700, now);
+        if (zone.slowMs) Status.apply(e, 'slow', zone.slowMs, now, { level: zone.slowLevel || 1 });
         if (zone.perSecond > 0 && this.pulseHeal(zone.ownerId, id, zone.perSecond * dt, now)) changed = true;
       }
     } else if (zone.kind === 'gas') {
@@ -3252,6 +3259,16 @@ class Room {
           this.award(win.playerId, skill.type === 'stun' ? 3 : 2, 'Habilidad certera');
           if (skill.type === 'stun') {
             Status.apply(targetEntity, 'stun', skill.durationMs, now);
+          } else if (skill.type === 'mark') {
+            if (!this.isInvisible(targetEntity, now)) Status.apply(targetEntity, 'reveal', skill.durationMs, now);
+            targetEntity.mark = { until: now + skill.durationMs, factor: skill.factor, by: win.playerId };
+          } else if (skill.push) {
+            const flat = euclid(owner, targetEntity) || 1;
+            const half = this.getCurrentArea().halfSize - 1;
+            const nx = targetEntity.x + ((targetEntity.x - owner.x) / flat) * skill.strength;
+            const nz = targetEntity.z + ((targetEntity.z - owner.z) / flat) * skill.strength;
+            targetEntity.x = Math.max(-half, Math.min(half, nx));
+            targetEntity.z = Math.max(-half, Math.min(half, nz));
           } else {
             const flat = euclid(owner, targetEntity);
             const travel = Math.min(skill.strength, Math.max(0, flat - 1));
@@ -4354,7 +4371,11 @@ class Room {
     if (hitE && hitE.emote) { Status.clear(hitE, 'emote'); hitE.emote = null; }
     const patient = this.gameState.patients[targetPlayerId];
     const targetEntity = this.gameState.entities[targetPlayerId];
-    const boost = curadorEntity.cureBoostUntil > now ? curadorEntity.cureBoostFactor : 1;
+    let boost = curadorEntity.cureBoostUntil > now ? curadorEntity.cureBoostFactor : 1;
+    if (targetEntity && targetEntity.mark) {
+      if (targetEntity.mark.until > now && targetEntity.mark.by === curadorId) boost *= targetEntity.mark.factor;
+      targetEntity.mark = null;
+    }
     patient.hp = Math.min(patient.maxHp, patient.hp + this.scaleCure(targetEntity, CURE_AMOUNT * boost, now));
     if (targetEntity) this.exitAstral(targetEntity, now);
     this.award(curadorId, 3, 'Cura');

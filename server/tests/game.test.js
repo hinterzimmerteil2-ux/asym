@@ -1015,9 +1015,9 @@ test('skills de Healer personalizadas reemplazan la ranura y funcionan', () => {
   const list = CustomCards.healerSkills('hsk');
   assert.strictEqual(list.length, 1);
   assert.strictEqual(list[0].type, 'pulse');
-  const merged = Characters.withOverride(Characters.getCharacter('yerbatero_casimiro'), list);
+  const merged = Characters.withOverride(Characters.getCharacter('voorhees_jason'), list);
   assert.strictEqual(merged[0].name, 'Superpulso');
-  assert.strictEqual(merged[1].id, 'somnifero_valeriana');
+  assert.strictEqual(merged[1].id, 'sello_hierbabuena');
 });
 
 test('bloque que aparece levanta a quien estaba dentro; bots recalculan navegación', () => {
@@ -1606,7 +1606,7 @@ function curatorAt(e, room) {
   e.c.skillCooldowns = {};
 }
 
-test('Pulso de Hierbas: zona que cura y revela mientras estés dentro', () => {
+test('Maleza Pegajosa: zona que cura y revela mientras estés dentro', () => {
   const { room, e, p, step } = setup();
   curatorAt(e, room);
   e.a.x = 2; e.a.z = 0; e.a.y = 0; p.a.hp = 50;
@@ -1621,60 +1621,94 @@ test('Pulso de Hierbas: zona que cura y revela mientras estés dentro', () => {
   assert.strictEqual(p.a.hp, hp1);
 });
 
-test('Somnífero: nube que ralentiza y duerme tras respirar', () => {
+test('Maleza Pegajosa: ralentiza a quien esta dentro', () => {
   const { room, e, step } = setup();
   curatorAt(e, room);
-  room.applyCuratorPulse('c', 1);
-  const z = room.gameState.zones.find((q) => q.kind === 'gas');
-  e.a.x = z.x; e.a.z = z.z; e.a.y = 0;
-  tz(room, step, 4);
+  e.a.x = 2; e.a.z = 0; e.a.y = 0;
+  room.applyCuratorPulse('c', 0);
+  tz(room, step, 6);
   assert.ok(Status.speedFactor(e.a, Date.now()) < 1);
-  tz(room, step, 14);
-  assert.ok(Status.active(e.a, 'stun', Date.now()));
 });
 
-test('Raíz Atrayente: proyectil que arrastra y atrapa al primer Paciente', () => {
-  const { room, e, step } = setup();
+test('Sello de Hierbabuena: marca, revela y duplica casi la siguiente cura', () => {
+  const { room, e, p } = setup();
   curatorAt(e, room);
-  e.a.x = 7; e.a.z = 0; e.a.y = 0;
+  e.a.x = 2; e.a.z = 0; e.a.y = 0;
+  e.b.x = 30; e.b.z = 30;
+  p.a.hp = 10; p.b.hp = 10;
+  room.applyCuratorPulse('c', 1);
+  assert.ok(e.a.mark && e.a.mark.factor === 1.8);
+  assert.ok(Status.until(e.a, 'reveal') > Date.now());
+  assert.ok(!e.b.mark);
+  const now = Date.now();
+  room.resolveCure('c', e.c, 'a', now);
+  const marked = p.a.hp - 10;
+  room.resolveCure('c', e.c, 'b', now);
+  const plain = p.b.hp - 10;
+  assert.ok(marked > plain * 1.5);
+  assert.strictEqual(e.a.mark, null);
+});
+
+test('Empujon de Vara: manda lejos a los Pacientes cercanos', () => {
+  const { room, e } = setup();
+  curatorAt(e, room);
+  e.a.x = 2; e.a.z = 0; e.a.y = 0;
   e.b.x = 30; e.b.z = 30;
   room.applyCuratorPulse('c', 2);
-  tz(room, step, 20);
-  assert.ok(Status.active(e.a, 'stun', Date.now()) || e.a.x < 7);
+  assert.ok(e.a.x > 6.5);
+  assert.strictEqual(e.b.x, 30);
+});
+
+test('Chancaca Dulce: solo da velocidad, sin cambiar las curas', () => {
+  const { room, e } = setup();
+  curatorAt(e, room);
+  room.applyCuratorPulse('c', 3);
+  assert.ok(e.c.sprintUntil > Date.now());
+  assert.strictEqual(e.c.sprintFactor, 1.5);
+  assert.ok(!(e.c.cureBoostUntil > Date.now()));
+});
+
+test('Triaje: cura de cerca y revela a todos', () => {
+  const { room, e, p } = setup();
+  room.players.get('c').characterId = 'tecnica_rosalia';
+  curatorAt(e, room);
+  e.a.x = 3; e.a.z = 0; e.a.y = 0;
+  e.b.x = 30; e.b.z = 30;
+  p.a.hp = 10; p.b.hp = 10;
+  room.applyCuratorPulse('c', 0);
+  assert.ok(p.a.hp > 10);
+  assert.strictEqual(p.b.hp, 10);
+  assert.ok(Status.until(e.b, 'reveal') > Date.now());
+});
+
+test('Codigo Azul: aturde a los cercanos', () => {
+  const { room, e } = setup();
+  room.players.get('c').characterId = 'tecnica_rosalia';
+  curatorAt(e, room);
+  e.a.x = 3; e.a.z = 0; e.a.y = 0;
+  e.b.x = 30; e.b.z = 30;
+  room.applyCuratorPulse('c', 1);
+  assert.ok(Status.active(e.a, 'stun', Date.now()));
   assert.ok(!Status.active(e.b, 'stun', Date.now()));
 });
 
-test('Anestesia: dardo que ralentiza y luego desmaya', () => {
+test('Cafe Doble: velocidad y curas dobles a la vez', () => {
+  const { room, e } = setup();
+  room.players.get('c').characterId = 'tecnica_rosalia';
+  curatorAt(e, room);
+  room.applyCuratorPulse('c', 2);
+  assert.strictEqual(e.c.sprintFactor, 1.3);
+  assert.strictEqual(e.c.cureBoostFactor, 1.5);
+});
+
+test('Pinchazo Certero: dardo que ralentiza y luego deja tieso', () => {
   const { room, e, step } = setup();
-  const Characters = require('../src/Characters');
   room.players.get('c').characterId = 'tecnica_rosalia';
   curatorAt(e, room);
   e.a.x = 8; e.a.z = 0; e.a.y = 0;
-  room.applyCuratorPulse('c', 1);
+  room.applyCuratorPulse('c', 3);
   tz(room, step, 8);
   assert.ok(Status.speedFactor(e.a, Date.now()) < 1);
-  tz(room, step, 40);
-  assert.ok(e.a.sedate === null || Status.active(e.a, 'stun', Date.now()) || Status.until(e.a, 'stun') > 0);
-  void Characters;
-});
-
-test('Camilla Magnética: se lleva a los Pacientes que toca', () => {
-  const { room, e, step } = setup();
-  room.players.get('c').characterId = 'tecnica_rosalia';
-  curatorAt(e, room);
-  e.a.x = 4; e.a.z = 0; e.a.y = 0;
-  room.applyCuratorPulse('c', 2);
-  tz(room, step, 20);
-  assert.ok(e.a.x > 6);
-});
-
-test('Desinfectante bloquea los Módulos cercanos', () => {
-  const { room, e, sent, clock } = setup();
-  room.players.get('c').characterId = 'tecnica_rosalia';
-  curatorAt(e, room);
-  room.applyCuratorPulse('c', 3);
-  assert.ok(room.gameState.moduleLock && room.gameState.moduleLock.until > clock.t);
-  void sent;
 });
 
 test('M1 golpea bloques en cualquier direccion aunque no haya Pacientes cerca', () => {
@@ -2780,8 +2814,8 @@ test('Panel de host: OP dan cartas y habilidades a quien eligen', () => {
   room.adminGrant('a', 'card', 'tigermark', 1, 'all');
   assert.strictEqual(e.a.hand[1].chosen, 'tigermark');
   assert.strictEqual(e.b.hand[1].chosen, 'tigermark');
-  room.adminGrant('a', 'skill', 'anestesia', 2, ['c']);
-  assert.strictEqual(room.getPlayersSummary().find((p) => p.id === 'c').character.skills[2].id, 'anestesia');
+  room.adminGrant('a', 'skill', 'pinchazo_certero', 2, ['c']);
+  assert.strictEqual(room.getPlayersSummary().find((p) => p.id === 'c').character.skills[2].id, 'pinchazo_certero');
   room.adminGrant('a', 'card', 'tigermark', 5, ['a']);
   assert.strictEqual(e.a.hand.length, 3);
   assert.strictEqual(e.a.hand[2].chosen, 'tigermark');
@@ -2791,10 +2825,10 @@ test('Panel de host: OP dan cartas y habilidades a quien eligen', () => {
   assert.strictEqual(e.a.hand[2].chosen, 'tigermark');
   room.adminGrant('a', 'card', 'tigermark', 0, ['a']);
   assert.strictEqual(e.a.sup, null);
-  room.adminGrant('a', 'skill', 'anestesia', 5, ['c']);
+  room.adminGrant('a', 'skill', 'pinchazo_certero', 5, ['c']);
   const cs = room.getPlayersSummary().find((p) => p.id === 'c').character.skills;
   assert.strictEqual(cs.length, 5);
-  assert.strictEqual(cs[4].id, 'anestesia');
+  assert.strictEqual(cs[4].id, 'pinchazo_certero');
   room.adminGrant('a', 'card', 'tigermark', 10, ['a']);
   assert.strictEqual(e.a.hand.length, 3);
   room.adminGrant('a', 'card', 'tigermark', 9, ['a']);

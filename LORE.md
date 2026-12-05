@@ -16,7 +16,7 @@ esos números son reales dentro del sistema del juego.
 
 Lo que **no** es honesto es cómo el propio Curador lo interpreta y lo
 nombra. Desde su punto de vista, percibe ese daño como curación. El atado
-de hierbas del Yerbatero Casimiro no es una metáfora ni un chiste
+de hierbas de Voorhees Jason no es una metáfora ni un chiste
 visual nada más — dentro de la cabeza del personaje, genuinamente cree
 estar sanando a la gente que toca. El jugador que lo controla ve las
 mecánicas reales (dañar hasta eliminar); el personaje, en su propia
@@ -58,6 +58,6 @@ largo del diseño:
 Para que quede explícito y no se preste a inventar de más en el futuro:
 no hay nada definido sobre por qué el Curador alucina esto, si los demás
 personajes-Curador futuros comparten la misma alucinación o tienen la
-suya propia, ni ningún trasfondo biográfico del Yerbatero Casimiro más allá de
+suya propia, ni ningún trasfondo biográfico de Voorhees Jason más allá de
 su nombre y arma. Si se define algo de eso más adelante, agregar acá en
 vez de asumir.
