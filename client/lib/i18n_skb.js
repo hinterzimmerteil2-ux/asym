@@ -31,6 +31,16 @@ function rng(seed) {
   };
 }
 
+let branch = 0;
+
+export function setSkbBranch(n) {
+  branch = n;
+}
+
+export function skbBranch() {
+  return branch;
+}
+
 export const SKB_MARKS = [
   ['\u0300', 'trino faríngeo grave'],
   ['\u0301', 'chasquido agudo glandular'],
@@ -56,7 +66,7 @@ function marked(word, seed) {
   const idx = [];
   chars.forEach((c, i) => { if (VOWELS.test(c)) idx.push(i); });
   if (!idx.length) return word;
-  const rand = rng(hash(word + seed));
+  const rand = rng(hash(word + seed + (branch ? '#' + branch : '')));
   const count = 1 + Math.floor(rand() * Math.min(3, idx.length));
   const out = chars.slice();
   for (let n = 0; n < count; n++) {
@@ -70,6 +80,7 @@ const WORD = /\p{L}[\p{L}'’]*/gu;
 
 export function skb(text) {
   const rand = rng(hash(text));
+  const flip = rng(hash(text + '#' + branch));
   let prev = '';
   return text
     .replace(/[¿¡]/g, '')
@@ -78,6 +89,7 @@ export function skb(text) {
       const pool = w.length <= 3 ? SHORT : POOL;
       let pick = pool[Math.floor(rand() * pool.length)];
       if (pick === prev && rand() < 0.5) pick = pool[Math.floor(rand() * pool.length)];
+      if (branch && flip() < 0.3) pick = pool[Math.floor(flip() * pool.length)];
       prev = pick;
       return marked(pick, w);
     });
@@ -86,7 +98,8 @@ export function skb(text) {
 export function skbWord(w) {
   const lower = w.toLowerCase();
   const pool = lower.length <= 3 ? SHORT : POOL;
-  return marked(pool[hash(lower) % pool.length], lower);
+  const at = branch && hash(lower + '#' + branch) % 10 < 3 ? hash(lower + branch) : hash(lower);
+  return marked(pool[at % pool.length], lower);
 }
 
 const KEYS = new Set(['Ctrl', 'Shift', 'Alt', 'Tab', 'Esc', 'Enter', 'Space', 'WASD', 'Fn']);

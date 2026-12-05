@@ -100,7 +100,7 @@ export default function SettingsPanel({ onClose, lang, onLang, langs = [] }) {
             <h3 style={styles.section}>Idioma</h3>
             <div style={{ ...styles.card, display: 'flex', flexWrap: 'wrap', gap: 6 }} translate="no">
               {langs.map((l) => (
-                <button key={l} type="button" onClick={() => onLang(l)} style={styles.preset(lang === l)}>{l === 'en-GB' ? 'English' : l === 'de' ? 'Deutsch' : l === 'pie' ? 'PIE' : l === 'skb' ? 'SKB' : 'Español'}</button>
+                <button key={l} type="button" onClick={() => onLang(l)} style={styles.preset(lang === l)}>{l === 'en-GB' ? 'English' : l === 'de' ? 'Deutsch' : l === 'pie' ? 'PIE' : l === 'skb' ? 'SKB 5D' : 'Español'}</button>
               ))}
             </div>
           </>

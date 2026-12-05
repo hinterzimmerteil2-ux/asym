@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { translate, detectLang, LANGS } from '../lib/i18n';
+import { translate, detectLang, LANGS, shiftSkbBranch } from '../lib/i18n';
 import { btn } from '../lib/ui';
 import SettingsPanel from './SettingsPanel';
 import FpsCounter from './FpsCounter';
@@ -114,6 +114,24 @@ export default function I18n() {
     return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (lang !== 'skb') return undefined;
+    let reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
+    if (reduce) return undefined;
+    const el = document.documentElement;
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      shiftSkbBranch();
+      retranslateAll();
+      if (!el.classList.contains('lowfx')) {
+        el.classList.add('skb-shift');
+        setTimeout(() => el.classList.remove('skb-shift'), 320);
+      }
+    }, 7000);
+    return () => { clearInterval(id); el.classList.remove('skb-shift'); };
+  }, [lang]);
 
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {

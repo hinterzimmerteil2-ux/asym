@@ -104,6 +104,7 @@ html[lang="x-skb"] button { line-height: 1.55; }
 html[lang="x-skb"] .cube3d { text-shadow: 1px 1px 0 #7a5fd0, 2px 2px 0 #6a4fc0, 3px 3px 0 #5a3fb0, 4px 4px 0 #4a2fa0, 5px 5px 0 #3a2a78, 6px 6px 0 #2a1f58, 8px 10px 14px rgba(0, 0, 0, 0.55); transform: perspective(520px) rotateX(16deg) rotateY(-14deg); transform-origin: left center; display: inline-block; }
 html.lowfx[lang="x-skb"] .cube3d { transform: none; text-shadow: 2px 2px 0 #5a3fb0, 4px 4px 0 #3a2a78; }
 html[lang="x-skb"] *, html[lang="x-skb"] body { text-transform: uppercase !important; }
+:where(html.skb-shift[lang="x-skb"]) * { text-shadow: 2px 0 rgba(255, 60, 120, 0.7), -2px 0 rgba(60, 200, 255, 0.7); }
 
 @keyframes dealIn { from { opacity: 0; transform: translateY(28px) rotate(-3deg); } to { opacity: 1; transform: none; } }
 .draft-card { animation: dealIn 360ms cubic-bezier(.2, .9, .3, 1.1) both; transition: transform 140ms; }
