@@ -16,7 +16,8 @@ WIDTH = 500
 BRUSH = 62
 MARK_BRUSH = 34
 STEP = 11
-AMP = 0.2
+AMP = 0.22
+BASE = (0.4, -0.35, 0.28)
 
 
 def arc(cx, cy, rx, ry, a0, a1, n=14):
@@ -119,13 +120,13 @@ def build_outline(polys, mark, seed, p, q, r):
         pts = densify(pts, STEP)
         for (x, y) in pts:
             hid = lift(x, y, seed)
-            px, py = project(x, y, hid, p, q, r)
+            px, py = project(x, y, hid, p + BASE[0], q + BASE[1], r + BASE[2])
             px, py = round(px), round(py)
             h = round(half)
-            pen.moveTo((px - h, py - h))
-            pen.lineTo((px - h, py + h))
-            pen.lineTo((px + h, py + h))
-            pen.lineTo((px + h, py - h))
+            ring = [(h, 0.41 * h), (0.41 * h, h), (-0.41 * h, h), (-h, 0.41 * h), (-h, -0.41 * h), (-0.41 * h, -h), (0.41 * h, -h), (h, -0.41 * h)]
+            pen.moveTo((px + round(ring[0][0]), py + round(ring[0][1])))
+            for (ox, oy) in ring[1:]:
+                pen.lineTo((px + round(ox), py + round(oy)))
             pen.closePath()
     return pen.glyph()
 

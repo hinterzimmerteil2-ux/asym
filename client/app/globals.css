@@ -105,59 +105,59 @@ html[lang="x-skb"] .cube3d { text-shadow: 1px 1px 0 #7a5fd0, 2px 2px 0 #6a4fc0, 
 html.lowfx[lang="x-skb"] .cube3d { transform: none; text-shadow: 2px 2px 0 #5a3fb0, 4px 4px 0 #3a2a78; }
 html[lang="x-skb"] *, html[lang="x-skb"] body { text-transform: uppercase !important; }
 @font-face { font-family: "SKB5D"; src: url("/fonts/skb5d.woff") format("woff"); font-weight: 100 900; font-display: block; unicode-range: U+0391-03A9, U+0300-0304, U+0306-0308, U+030A-030C, U+0323, U+0328, U+0331, U+0345; }
-html[lang="x-skb"] { --body: "SKB5D", "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif; --display: "SKB5D", "Archivo Variable", "Archivo", "Arial Narrow", system-ui, sans-serif; font-variation-settings: "DIMA" 0.45, "DIMB" -0.4, "DIMC" 0.3; animation: skb5d 24s steps(5, jump-end) infinite; }
+html[lang="x-skb"] { --body: "SKB5D", "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif; --display: "SKB5D", "Archivo Variable", "Archivo", "Arial Narrow", system-ui, sans-serif; font-variation-settings: "DIMA" 0, "DIMB" 0, "DIMC" 0; animation: skb5d 24s steps(5, jump-end) infinite; }
 html.lowfx[lang="x-skb"] { animation-timing-function: steps(2, jump-end); }
 html[lang="x-skb"] * { font-variation-settings: inherit; }
 @keyframes skb5d {
-  0.000%{font-variation-settings:'DIMA' 0.00,'DIMB' 0.61,'DIMC' 0.33}
-  2.083%{font-variation-settings:'DIMA' 0.08,'DIMB' 0.64,'DIMC' 0.10}
-  4.167%{font-variation-settings:'DIMA' 0.17,'DIMB' 0.61,'DIMC' -0.16}
-  6.250%{font-variation-settings:'DIMA' 0.25,'DIMB' 0.55,'DIMC' -0.38}
-  8.333%{font-variation-settings:'DIMA' 0.32,'DIMB' 0.46,'DIMC' -0.55}
-  10.417%{font-variation-settings:'DIMA' 0.39,'DIMB' 0.32,'DIMC' -0.63}
-  12.500%{font-variation-settings:'DIMA' 0.45,'DIMB' 0.17,'DIMC' -0.61}
-  14.583%{font-variation-settings:'DIMA' 0.50,'DIMB' 0.01,'DIMC' -0.51}
-  16.667%{font-variation-settings:'DIMA' 0.55,'DIMB' -0.16,'DIMC' -0.33}
-  18.750%{font-variation-settings:'DIMA' 0.59,'DIMB' -0.32,'DIMC' -0.10}
-  20.833%{font-variation-settings:'DIMA' 0.61,'DIMB' -0.45,'DIMC' 0.16}
-  22.917%{font-variation-settings:'DIMA' 0.63,'DIMB' -0.55,'DIMC' 0.38}
-  25.000%{font-variation-settings:'DIMA' 0.64,'DIMB' -0.61,'DIMC' 0.55}
-  27.083%{font-variation-settings:'DIMA' 0.63,'DIMB' -0.64,'DIMC' 0.63}
-  29.167%{font-variation-settings:'DIMA' 0.61,'DIMB' -0.61,'DIMC' 0.61}
-  31.250%{font-variation-settings:'DIMA' 0.59,'DIMB' -0.55,'DIMC' 0.51}
-  33.333%{font-variation-settings:'DIMA' 0.55,'DIMB' -0.46,'DIMC' 0.33}
-  35.417%{font-variation-settings:'DIMA' 0.50,'DIMB' -0.32,'DIMC' 0.10}
-  37.500%{font-variation-settings:'DIMA' 0.45,'DIMB' -0.17,'DIMC' -0.16}
-  39.583%{font-variation-settings:'DIMA' 0.39,'DIMB' -0.01,'DIMC' -0.38}
-  41.667%{font-variation-settings:'DIMA' 0.32,'DIMB' 0.16,'DIMC' -0.55}
-  43.750%{font-variation-settings:'DIMA' 0.25,'DIMB' 0.32,'DIMC' -0.63}
-  45.833%{font-variation-settings:'DIMA' 0.17,'DIMB' 0.45,'DIMC' -0.61}
-  47.917%{font-variation-settings:'DIMA' 0.08,'DIMB' 0.55,'DIMC' -0.51}
-  50.000%{font-variation-settings:'DIMA' 0.00,'DIMB' 0.61,'DIMC' -0.33}
-  52.083%{font-variation-settings:'DIMA' -0.08,'DIMB' 0.64,'DIMC' -0.10}
-  54.167%{font-variation-settings:'DIMA' -0.17,'DIMB' 0.61,'DIMC' 0.16}
-  56.250%{font-variation-settings:'DIMA' -0.25,'DIMB' 0.55,'DIMC' 0.38}
-  58.333%{font-variation-settings:'DIMA' -0.32,'DIMB' 0.46,'DIMC' 0.55}
-  60.417%{font-variation-settings:'DIMA' -0.39,'DIMB' 0.32,'DIMC' 0.63}
-  62.500%{font-variation-settings:'DIMA' -0.45,'DIMB' 0.17,'DIMC' 0.61}
-  64.583%{font-variation-settings:'DIMA' -0.50,'DIMB' 0.01,'DIMC' 0.51}
-  66.667%{font-variation-settings:'DIMA' -0.55,'DIMB' -0.16,'DIMC' 0.33}
-  68.750%{font-variation-settings:'DIMA' -0.59,'DIMB' -0.32,'DIMC' 0.10}
-  70.833%{font-variation-settings:'DIMA' -0.61,'DIMB' -0.45,'DIMC' -0.16}
-  72.917%{font-variation-settings:'DIMA' -0.63,'DIMB' -0.55,'DIMC' -0.38}
-  75.000%{font-variation-settings:'DIMA' -0.64,'DIMB' -0.61,'DIMC' -0.55}
-  77.083%{font-variation-settings:'DIMA' -0.63,'DIMB' -0.64,'DIMC' -0.63}
-  79.167%{font-variation-settings:'DIMA' -0.61,'DIMB' -0.61,'DIMC' -0.61}
-  81.250%{font-variation-settings:'DIMA' -0.59,'DIMB' -0.55,'DIMC' -0.51}
-  83.333%{font-variation-settings:'DIMA' -0.55,'DIMB' -0.46,'DIMC' -0.33}
-  85.417%{font-variation-settings:'DIMA' -0.50,'DIMB' -0.32,'DIMC' -0.10}
-  87.500%{font-variation-settings:'DIMA' -0.45,'DIMB' -0.17,'DIMC' 0.16}
-  89.583%{font-variation-settings:'DIMA' -0.39,'DIMB' -0.01,'DIMC' 0.38}
-  91.667%{font-variation-settings:'DIMA' -0.32,'DIMB' 0.16,'DIMC' 0.55}
-  93.750%{font-variation-settings:'DIMA' -0.25,'DIMB' 0.32,'DIMC' 0.63}
-  95.833%{font-variation-settings:'DIMA' -0.17,'DIMB' 0.45,'DIMC' 0.61}
-  97.917%{font-variation-settings:'DIMA' -0.08,'DIMB' 0.55,'DIMC' 0.51}
-  100.000%{font-variation-settings:'DIMA' -0.00,'DIMB' 0.61,'DIMC' 0.33}
+  0.000%{font-variation-settings:'DIMA' 0.00,'DIMB' 0.48,'DIMC' 0.26}
+  2.083%{font-variation-settings:'DIMA' 0.06,'DIMB' 0.50,'DIMC' 0.08}
+  4.167%{font-variation-settings:'DIMA' 0.13,'DIMB' 0.48,'DIMC' -0.12}
+  6.250%{font-variation-settings:'DIMA' 0.20,'DIMB' 0.43,'DIMC' -0.30}
+  8.333%{font-variation-settings:'DIMA' 0.25,'DIMB' 0.36,'DIMC' -0.43}
+  10.417%{font-variation-settings:'DIMA' 0.30,'DIMB' 0.25,'DIMC' -0.49}
+  12.500%{font-variation-settings:'DIMA' 0.35,'DIMB' 0.13,'DIMC' -0.48}
+  14.583%{font-variation-settings:'DIMA' 0.39,'DIMB' 0.01,'DIMC' -0.40}
+  16.667%{font-variation-settings:'DIMA' 0.43,'DIMB' -0.12,'DIMC' -0.26}
+  18.750%{font-variation-settings:'DIMA' 0.46,'DIMB' -0.25,'DIMC' -0.08}
+  20.833%{font-variation-settings:'DIMA' 0.48,'DIMB' -0.35,'DIMC' 0.12}
+  22.917%{font-variation-settings:'DIMA' 0.49,'DIMB' -0.43,'DIMC' 0.30}
+  25.000%{font-variation-settings:'DIMA' 0.50,'DIMB' -0.48,'DIMC' 0.43}
+  27.083%{font-variation-settings:'DIMA' 0.49,'DIMB' -0.50,'DIMC' 0.49}
+  29.167%{font-variation-settings:'DIMA' 0.48,'DIMB' -0.48,'DIMC' 0.48}
+  31.250%{font-variation-settings:'DIMA' 0.46,'DIMB' -0.43,'DIMC' 0.40}
+  33.333%{font-variation-settings:'DIMA' 0.43,'DIMB' -0.36,'DIMC' 0.26}
+  35.417%{font-variation-settings:'DIMA' 0.39,'DIMB' -0.25,'DIMC' 0.08}
+  37.500%{font-variation-settings:'DIMA' 0.35,'DIMB' -0.13,'DIMC' -0.12}
+  39.583%{font-variation-settings:'DIMA' 0.30,'DIMB' -0.01,'DIMC' -0.30}
+  41.667%{font-variation-settings:'DIMA' 0.25,'DIMB' 0.12,'DIMC' -0.43}
+  43.750%{font-variation-settings:'DIMA' 0.20,'DIMB' 0.25,'DIMC' -0.49}
+  45.833%{font-variation-settings:'DIMA' 0.13,'DIMB' 0.35,'DIMC' -0.48}
+  47.917%{font-variation-settings:'DIMA' 0.06,'DIMB' 0.43,'DIMC' -0.40}
+  50.000%{font-variation-settings:'DIMA' 0.00,'DIMB' 0.48,'DIMC' -0.26}
+  52.083%{font-variation-settings:'DIMA' -0.06,'DIMB' 0.50,'DIMC' -0.08}
+  54.167%{font-variation-settings:'DIMA' -0.13,'DIMB' 0.48,'DIMC' 0.12}
+  56.250%{font-variation-settings:'DIMA' -0.20,'DIMB' 0.43,'DIMC' 0.30}
+  58.333%{font-variation-settings:'DIMA' -0.25,'DIMB' 0.36,'DIMC' 0.43}
+  60.417%{font-variation-settings:'DIMA' -0.30,'DIMB' 0.25,'DIMC' 0.49}
+  62.500%{font-variation-settings:'DIMA' -0.35,'DIMB' 0.13,'DIMC' 0.48}
+  64.583%{font-variation-settings:'DIMA' -0.39,'DIMB' 0.01,'DIMC' 0.40}
+  66.667%{font-variation-settings:'DIMA' -0.43,'DIMB' -0.12,'DIMC' 0.26}
+  68.750%{font-variation-settings:'DIMA' -0.46,'DIMB' -0.25,'DIMC' 0.08}
+  70.833%{font-variation-settings:'DIMA' -0.48,'DIMB' -0.35,'DIMC' -0.12}
+  72.917%{font-variation-settings:'DIMA' -0.49,'DIMB' -0.43,'DIMC' -0.30}
+  75.000%{font-variation-settings:'DIMA' -0.50,'DIMB' -0.48,'DIMC' -0.43}
+  77.083%{font-variation-settings:'DIMA' -0.49,'DIMB' -0.50,'DIMC' -0.49}
+  79.167%{font-variation-settings:'DIMA' -0.48,'DIMB' -0.48,'DIMC' -0.48}
+  81.250%{font-variation-settings:'DIMA' -0.46,'DIMB' -0.43,'DIMC' -0.40}
+  83.333%{font-variation-settings:'DIMA' -0.43,'DIMB' -0.36,'DIMC' -0.26}
+  85.417%{font-variation-settings:'DIMA' -0.39,'DIMB' -0.25,'DIMC' -0.08}
+  87.500%{font-variation-settings:'DIMA' -0.35,'DIMB' -0.13,'DIMC' 0.12}
+  89.583%{font-variation-settings:'DIMA' -0.30,'DIMB' -0.01,'DIMC' 0.30}
+  91.667%{font-variation-settings:'DIMA' -0.25,'DIMB' 0.12,'DIMC' 0.43}
+  93.750%{font-variation-settings:'DIMA' -0.20,'DIMB' 0.25,'DIMC' 0.49}
+  95.833%{font-variation-settings:'DIMA' -0.13,'DIMB' 0.35,'DIMC' 0.48}
+  97.917%{font-variation-settings:'DIMA' -0.06,'DIMB' 0.43,'DIMC' 0.40}
+  100.000%{font-variation-settings:'DIMA' -0.00,'DIMB' 0.48,'DIMC' 0.26}
 }
 @media (prefers-reduced-motion: reduce) {
   html[lang="x-skb"] { animation: none; }
