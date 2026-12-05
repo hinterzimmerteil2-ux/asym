@@ -1,6 +1,6 @@
 import { DE } from './i18n_de';
 import { PIE } from './i18n_pie';
-import { skb, skbLeftovers, setSkbNames, setSkbBranch, skbBranch } from './i18n_skb';
+import { skb, skbLeftovers, setSkbNames } from './i18n_skb';
 
 const PAIRS = [
 ["Algo falló al iniciar sesión.","Something went wrong while signing in."],
@@ -1014,18 +1014,8 @@ PAIRS.forEach(([es, en], i) => {
   if (!MAPS['en-GB'].has(es)) MAPS['en-GB'].set(es, en);
   if (!MAPS.de.has(es)) MAPS.de.set(es, DE[i]);
   if (PIE[i] && !MAPS.pie.has(es)) MAPS.pie.set(es, PIE[i]);
+  if (!MAPS.skb.has(es)) MAPS.skb.set(es, skb(es));
 });
-const skbMemo = new Map();
-MAPS.skb = {
-  get(es) {
-    let v = skbMemo.get(es);
-    if (v === undefined) {
-      v = skb(es);
-      skbMemo.set(es, v);
-    }
-    return v;
-  },
-};
 const KEYS = [...MAPS['en-GB'].keys()].sort((x, y) => y.length - x.length);
 const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const isLetter = (c) => /\p{L}/u.test(c);
@@ -1049,12 +1039,6 @@ export function translate(text, lang) {
   if (cache.size > 3000) cache.clear();
   cache.set(text, out);
   return out;
-}
-
-export function shiftSkbBranch() {
-  setSkbBranch(skbBranch() + 1);
-  skbMemo.clear();
-  caches.skb.clear();
 }
 
 export function protectNames(list) {
