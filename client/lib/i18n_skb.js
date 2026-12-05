@@ -89,7 +89,7 @@ export function skb(text) {
       const pool = w.length <= 3 ? SHORT : POOL;
       let pick = pool[Math.floor(rand() * pool.length)];
       if (pick === prev && rand() < 0.5) pick = pool[Math.floor(rand() * pool.length)];
-      if (branch && flip() < 0.3) pick = pool[Math.floor(flip() * pool.length)];
+      if (branch && flip() < 0.6) pick = pool[Math.floor(flip() * pool.length)];
       prev = pick;
       return marked(pick, w);
     });
@@ -98,7 +98,7 @@ export function skb(text) {
 export function skbWord(w) {
   const lower = w.toLowerCase();
   const pool = lower.length <= 3 ? SHORT : POOL;
-  const at = branch && hash(lower + '#' + branch) % 10 < 3 ? hash(lower + branch) : hash(lower);
+  const at = branch && hash(lower + '#' + branch) % 10 < 6 ? hash(lower + branch) : hash(lower);
   return marked(pool[at % pool.length], lower);
 }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { translate, detectLang, LANGS, shiftSkbBranch } from '../lib/i18n';
+import { skbWord } from '../lib/i18n_skb';
 import { btn } from '../lib/ui';
 import SettingsPanel from './SettingsPanel';
 import FpsCounter from './FpsCounter';
@@ -22,6 +23,7 @@ function skipped(node) {
 export default function I18n() {
   const [lang, setLang] = useState('es');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [rama, setRama] = useState(0);
   const ui = useSettings();
   const langRef = useRef('es');
   const texts = useRef(new WeakMap());
@@ -125,11 +127,10 @@ export default function I18n() {
       if (document.hidden) return;
       shiftSkbBranch();
       retranslateAll();
-      if (!el.classList.contains('lowfx')) {
-        el.classList.add('skb-shift');
-        setTimeout(() => el.classList.remove('skb-shift'), 320);
-      }
-    }, 7000);
+      setRama((n) => n + 1);
+      el.classList.add('skb-shift');
+      setTimeout(() => el.classList.remove('skb-shift'), 420);
+    }, 3500);
     return () => { clearInterval(id); el.classList.remove('skb-shift'); };
   }, [lang]);
 
@@ -157,6 +158,7 @@ export default function I18n() {
     <>
     {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} lang={lang} onLang={choose} langs={LANGS} />}
     {ui.fps && <FpsCounter />}
+    {lang === 'skb' && <div translate="no" style={{ position: 'fixed', left: '50%', bottom: 4, transform: 'translateX(-50%)', zIndex: 40, pointerEvents: 'none', fontSize: 11, letterSpacing: 2, color: '#cbb8ff', background: 'rgba(20, 12, 44, 0.7)', padding: '1px 8px', borderRadius: 3 }}>5D {skbWord('rama')} {rama}</div>}
     <AutoQuality />
     <div translate="no" style={{ position: 'fixed', top: 3, right: 3, zIndex: 500, display: 'flex', gap: 3 }}>
       <button type="button" onClick={() => setSettingsOpen(true)} title="Ajustes" aria-label="Ajustes" style={{ ...btn.secondary(false), padding: '3px 9px', fontSize: 13, background: 'rgba(19, 28, 34, 0.92)' }}>⚙</button>

@@ -104,7 +104,26 @@ html[lang="x-skb"] button { line-height: 1.55; }
 html[lang="x-skb"] .cube3d { text-shadow: 1px 1px 0 #7a5fd0, 2px 2px 0 #6a4fc0, 3px 3px 0 #5a3fb0, 4px 4px 0 #4a2fa0, 5px 5px 0 #3a2a78, 6px 6px 0 #2a1f58, 8px 10px 14px rgba(0, 0, 0, 0.55); transform: perspective(520px) rotateX(16deg) rotateY(-14deg); transform-origin: left center; display: inline-block; }
 html.lowfx[lang="x-skb"] .cube3d { transform: none; text-shadow: 2px 2px 0 #5a3fb0, 4px 4px 0 #3a2a78; }
 html[lang="x-skb"] *, html[lang="x-skb"] body { text-transform: uppercase !important; }
-:where(html.skb-shift[lang="x-skb"]) * { text-shadow: 2px 0 rgba(255, 60, 120, 0.7), -2px 0 rgba(60, 200, 255, 0.7); }
+@property --skx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --sky { syntax: "<number>"; inherits: true; initial-value: 0; }
+@keyframes skbTime {
+  0% { --skx: -3; --sky: 1; }
+  8% { --skx: -2; --sky: 2; }
+  17% { --skx: 0; --sky: 3; }
+  25% { --skx: 2; --sky: 2; }
+  33% { --skx: 3; --sky: 0; }
+  42% { --skx: 2; --sky: -2; }
+  50% { --skx: 0; --sky: -3; }
+  58% { --skx: -2; --sky: -2; }
+  67% { --skx: -3; --sky: 0; }
+  75% { --skx: -2; --sky: 2; }
+  100% { --skx: -3; --sky: 1; }
+}
+html[lang="x-skb"] body { animation: skbTime 3s steps(1, end) infinite; text-shadow: calc(var(--skx) * 1px) calc(var(--sky) * 1px) 0 rgba(255, 60, 120, 0.8), calc(var(--skx) * -1px) calc(var(--sky) * -1px) 0 rgba(60, 200, 255, 0.8), 1px 1px 0 #6a4fc0, 2px 2px 0 #4a2fa0, 3px 3px 0 #3a2a78; }
+:where(html.skb-shift[lang="x-skb"]) * { text-shadow: 5px 0 rgba(255, 60, 120, 0.9), -5px 0 rgba(60, 200, 255, 0.9), 0 4px 0 rgba(255, 220, 80, 0.7); }
+@media (prefers-reduced-motion: reduce) {
+  html[lang="x-skb"] body { animation: none; }
+}
 
 @keyframes dealIn { from { opacity: 0; transform: translateY(28px) rotate(-3deg); } to { opacity: 1; transform: none; } }
 .draft-card { animation: dealIn 360ms cubic-bezier(.2, .9, .3, 1.1) both; transition: transform 140ms; }
