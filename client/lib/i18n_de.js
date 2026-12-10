@@ -1003,4 +1003,10 @@ export const DE = [
 "Knapp davongekommen",
 "Flinke Hand",
 "Jason Voorhees",
+"NOTAUFNAHME",
+"ITS",
+"ETAGE",
+"LEICHENHALLE",
+"TREPPE",
+"AUSGANG",
 ];

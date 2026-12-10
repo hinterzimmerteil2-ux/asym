@@ -1,7 +1,8 @@
 'use client';
 
 import StaticMerge from './StaticMerge';
-import { memo, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { translate, detectLang } from '../lib/i18n';
 import { CanvasTexture, SRGBColorSpace } from 'three';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, DoubleSide, MeshBasicMaterial } from 'three';
@@ -18,8 +19,8 @@ const TRIM = '#1d2124';
 const SIGNS = [['URGENCIAS', '#7a1f1f'], ['QUIRÓFANO', '#1f4f5c'], ['RADIOLOGÍA', '#2c3f66'], ['UCI', '#7a1f1f'], ['PISO 1', '#3c4449'], ['PISO 2', '#3c4449'], ['PISO 3', '#3c4449'], ['PISO 4', '#3c4449'], ['PISO 5', '#3c4449'], ['MORGUE', '#2a2a2a'], ['ESCALERA →', '#4a4a1f'], ['← SALIDA', '#1f5c34']];
 const texCache = new Map();
 
-function signTexture(text, bg) {
-  const key = text + bg;
+function signTexture(text, bg, family, ver) {
+  const key = text + bg + family + ver;
   if (texCache.has(key)) return texCache.get(key);
   if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas');
@@ -32,7 +33,10 @@ function signTexture(text, bg) {
   g.lineWidth = 4;
   g.strokeRect(4, 4, 248, 72);
   g.fillStyle = '#dcd9c4';
-  g.font = 'bold 34px sans-serif';
+  g.font = `bold 34px ${family}`;
+  const room = 224;
+  const wide = g.measureText(text).width;
+  if (wide > room) g.font = `bold ${Math.max(14, Math.floor((34 * room) / wide))}px ${family}`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText(text, 128, 42);
@@ -48,7 +52,23 @@ function signTexture(text, bg) {
 
 function Sign({ idx, u, y }) {
   const [text, bg] = SIGNS[idx % SIGNS.length];
-  const map = useMemo(() => signTexture(text, bg), [text, bg]);
+  const [lang, setLang] = useState('es');
+  const [ready, setReady] = useState(0);
+  useEffect(() => {
+    const sync = () => setLang(detectLang());
+    sync();
+    window.addEventListener('asym-lang', sync);
+    return () => window.removeEventListener('asym-lang', sync);
+  }, []);
+  const label = translate(text, lang);
+  useEffect(() => {
+    if (lang !== 'skb' || !document.fonts || !document.fonts.load) return;
+    let live = true;
+    document.fonts.load('34px SKB5D', label).then(() => { if (live) setReady((n) => n + 1); }).catch(() => {});
+    return () => { live = false; };
+  }, [lang, label]);
+  const family = lang === 'skb' ? 'SKB5D, sans-serif' : 'sans-serif';
+  const map = useMemo(() => signTexture(label, bg, family, ready), [label, bg, family, ready]);
   return (
     <group position={[u, y, 0.08]}>
       <mesh><boxGeometry args={[2.5, 0.84, 0.05]} /><meshStandardMaterial color="#14191a" /></mesh>

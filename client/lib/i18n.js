@@ -1007,6 +1007,12 @@ const PAIRS = [
 ["Al filo","Close shave"],
 ["Mano rápida","Quick hands"],
 ["Voorhees Jason","Jason Voorhees"],
+["URGENCIAS","EMERGENCY"],
+["UCI","ICU"],
+["PISO","FLOOR"],
+["MORGUE","MORGUE"],
+["ESCALERA","STAIRS"],
+["SALIDA","EXIT"],
 ];
 
 const MAPS = { 'en-GB': new Map(), de: new Map(), pie: new Map(), skb: new Map() };
