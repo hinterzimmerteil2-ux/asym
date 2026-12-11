@@ -93,7 +93,7 @@ const ICONS = {
   astral_claw: [null, <image href="/icons/garra.png" x="1" y="1" width="30" height="30" />],
 };
 
-const IMAGES = new Set(['acetilcolina', 'tajo_carmesi', 'red_mist', 'agua_rimac', 'chicharron', 'rodar', 'tropiezo', 'goyslop', 'cascara_platano', 'grito_animo', 'tigermark', 'niche_tower', 'oi_ojo', 'pulso_hierbas', 'somnifero_valeriana', 'raiz_atrayente', 'tonico_reforzado', 'ronda_suero', 'anestesia', 'camilla_magnetica', 'desinfectante', 'golpe_aturdidor']);
+const IMAGES = new Set(['lanza_quijote', 'acetilcolina', 'tajo_carmesi', 'red_mist', 'agua_rimac', 'chicharron', 'rodar', 'tropiezo', 'goyslop', 'cascara_platano', 'grito_animo', 'tigermark', 'niche_tower', 'oi_ojo', 'pulso_hierbas', 'somnifero_valeriana', 'raiz_atrayente', 'tonico_reforzado', 'ronda_suero', 'anestesia', 'camilla_magnetica', 'desinfectante', 'golpe_aturdidor']);
 
 const CUSTOM_ICONS = { strike: 'tajo_carmesi', burst: 'tropiezo', sprint: 'acetilcolina', projectile: 'astral_claw', invisible: 'paraguayizador', pulse: 'pulso_hierbas', stun: 'somnifero_valeriana', pull: 'raiz_atrayente', boost: 'tonico_reforzado', purge: 'desinfectante' };
 

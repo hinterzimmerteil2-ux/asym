@@ -3495,7 +3495,7 @@ function SpearMesh({ zone }) {
         <circleGeometry args={[r * 0.9, 40]} />
         <meshBasicMaterial color={col} transparent opacity={0.12} />
       </mesh>
-      <mesh position={[0, 0.5, 0]}><boxGeometry args={[1, 1, 1]} /><meshStandardMaterial color="#3a3f55" metalness={0.2} roughness={0.6} /></mesh>
+      <mesh position={[0, 0.5, 0]}><boxGeometry args={[1, 1, 1]} /><meshStandardMaterial map={loadTex('/icons/lanza_quijote.png')} color="#ffffff" metalness={0.05} roughness={0.7} /></mesh>
       <mesh position={[0, 0.5, 0]}><boxGeometry args={[1.06, 0.14, 1.06]} /><meshStandardMaterial color={col} emissive={col} emissiveIntensity={0.6} /></mesh>
       <group ref={arm} position={[0, 1.0, 0]}>
         <group rotation={[Math.PI / 2 - 0.25, 0, 0]}>
