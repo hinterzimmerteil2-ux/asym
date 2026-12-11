@@ -1013,6 +1013,14 @@ const PAIRS = [
 ["MORGUE","MORGUE"],
 ["ESCALERA","STAIRS"],
 ["SALIDA","EXIT"],
+["Tutorial del Curador (a curar a un bot)","Healer tutorial (go heal a bot)"],
+["Muévete con WASD o el joystick hasta alcanzar al Paciente.","Move with WASD or the joystick until you reach the Patient."],
+["Pulsa G (o el botón del Atún Medicinal) cerca del Paciente: lo aturde 1.2 s.","Press G (or the Medicinal Tuna button) near the Patient: it stuns them for 1.2 s."],
+["Usa una habilidad con Q, E, R o F.","Use a skill with Q, E, R or F."],
+["Prueba las cuatro habilidades. Cada una tiene su propia recarga.","Try all four skills. Each has its own cooldown."],
+["Haz que la HP del Paciente suba: el Curador gana si los cura a todos.","Get the Patient's HP going up: the Healer wins by healing them all."],
+["Sigue curando al Paciente hasta que la partida termine.","Keep healing the Patient until the match ends."],
+["Tutorial del Curador completado. Si la partida termina, el host puede volver al lobby y probar con gente de verdad.","Healer tutorial complete. If the match ends, the host can return to the lobby and try it with real people."],
 ];
 
 const MAPS = { 'en-GB': new Map(), de: new Map(), pie: new Map(), skb: new Map() };

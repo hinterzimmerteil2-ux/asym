@@ -310,6 +310,11 @@ class Room {
     this.broadcast(MessageType.ROOM_UPDATE, { players: this.getPlayersSummary(), hostId: this.hostId });
   }
 
+  humanCurator() {
+    for (const p of this.players.values()) if (p.isAsymRole && !p.isBot && !p.isBoss) return true;
+    return false;
+  }
+
   removeBot(requesterId) {
     if (this.phase !== 'lobby' || requesterId !== this.hostId || this.isDefault) return;
     const botIds = [...this.players.entries()].filter(([, p]) => p.isBot).map(([id]) => id);
@@ -1807,7 +1812,7 @@ class Room {
         entity.x = spawn.x;
         entity.z = spawn.z;
         patientIndex++;
-        this.gameState.patients[playerId] = this.tutorial
+        this.gameState.patients[playerId] = this.tutorial && !this.humanCurator()
           ? { hp: PATIENT_HP_START, status: 'alive', maxHp: TUTORIAL_PATIENT_HP_MAX }
           : { hp: PATIENT_HP_START, status: 'alive', maxHp: PATIENT_HP_MAX };
       }

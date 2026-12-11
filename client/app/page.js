@@ -336,7 +336,9 @@ export default function LobbyPage() {
   const [desgracias, setDesgracias] = useState({ balance: emptyQ(), owned: FREE_ITEMS });
   const [lastAward, setLastAward] = useState(null);
   const AXIS_COLOR = { r: '#e6d8ff', i: '#ff8a8a', j: '#8ae6a0', k: '#f0b429' };
-  const [tutorial, setTutorial] = useState({ launching: false, active: false, minimized: false, flags: {} });
+  const [tutorial, setTutorial] = useState({ launching: false, active: false, minimized: false, flags: {}, mode: 'patient' });
+  const tutSkillsRef = useRef(new Set());
+  const tutPatientRef = useRef({});
   const tutStartRef = useRef(null);
   const tutSentRef = useRef({ role: false, start: false });
   const pingSentRef = useRef(0);
@@ -945,10 +947,12 @@ export default function LobbyPage() {
     connRef.current?.send('start_game', {});
   }
 
-  function handleStartTutorial() {
+  function handleStartTutorial(mode) {
     tutSentRef.current = { role: false, start: false };
     tutStartRef.current = null;
-    setTutorial({ launching: true, active: false, minimized: false, flags: {} });
+    tutSkillsRef.current = new Set();
+    tutPatientRef.current = {};
+    setTutorial({ launching: true, active: false, minimized: false, flags: {}, mode: mode === 'curator' ? 'curator' : 'patient' });
     connRef.current?.send('add_bot', { tutorial: true });
   }
 
@@ -956,30 +960,51 @@ export default function LobbyPage() {
     if (tutorial.launching && phase === 'lobby') {
       const bot = players.find((pl) => pl.isBot);
       if (!bot) return;
-      if (!bot.isAsymRole) {
-        if (!tutSentRef.current.role) { tutSentRef.current.role = true; connRef.current?.send('set_asym_role', { targetPlayerId: bot.id }); }
+      const wanted = tutorial.mode === 'curator' ? players.find((pl) => !pl.isBot && pl.id === myPlayerId) : bot;
+      if (!wanted) return;
+      if (!wanted.isAsymRole) {
+        if (!tutSentRef.current.role) { tutSentRef.current.role = true; connRef.current?.send('set_asym_role', { targetPlayerId: wanted.id }); }
         return;
       }
       if (!tutSentRef.current.start) { tutSentRef.current.start = true; connRef.current?.send('start_game', {}); }
     }
     if (tutorial.launching && phase === 'action') setTutorial((t) => ({ ...t, launching: false, active: true }));
-    if (tutorial.active && phase === 'lobby') setTutorial({ launching: false, active: false, minimized: false, flags: {} });
+    if (tutorial.active && phase === 'lobby') setTutorial({ launching: false, active: false, minimized: false, flags: {}, mode: 'patient' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tutorial.launching, tutorial.active, phase, players]);
 
   const tutLive = useRef({});
-  tutLive.current = { flojera, hand, cardCooldowns, myPlayerId };
+  tutLive.current = { flojera, hand, cardCooldowns, myPlayerId, skillCooldowns, patients };
 
   useEffect(() => {
     if (!tutorial.active || phase !== 'action') return;
     const id = setInterval(() => {
-      const { flojera, hand, cardCooldowns, myPlayerId } = tutLive.current;
+      const { flojera, hand, cardCooldowns, myPlayerId, skillCooldowns, patients } = tutLive.current;
       const me = sceneStore.entities[myPlayerId];
       if (!me) return;
       if (!tutStartRef.current) tutStartRef.current = { x: me.x, z: me.z };
       const moved = Math.hypot(me.x - tutStartRef.current.x, me.z - tutStartRef.current.z) > 3;
+      const nowMs = Date.now();
+      for (const [key, until] of Object.entries(skillCooldowns || {})) if (until > nowMs && key !== 'melee') tutSkillsRef.current.add(String(key));
+      let rose = false;
+      for (const [pid, pt] of Object.entries(patients || {})) {
+        const prev = tutPatientRef.current[pid];
+        if (prev !== undefined && pt.hp > prev + 3) rose = true;
+        tutPatientRef.current[pid] = pt.hp;
+      }
+      const meleeUsed = Boolean(skillCooldowns && skillCooldowns.melee > nowMs);
+      const anyEliminated = Object.values(patients || {}).some((pt) => pt.status === 'eliminated');
       setTutorial((t) => {
         const f = { ...t.flags };
+        if (t.mode === 'curator') {
+          if (moved) f.move = true;
+          if (meleeUsed || f.melee) f.melee = true;
+          if (tutSkillsRef.current.size >= 1) f.skill = true;
+          if (tutSkillsRef.current.size >= 4) f.allSkills = true;
+          if (rose || f.cure) f.cure = true;
+          if (anyEliminated) f.finish = true;
+          return JSON.stringify(f) === JSON.stringify(t.flags) ? t : { ...t, flags: f };
+        }
         if (moved) f.move = true;
         if (flojera && flojera.value < flojera.max - 8 && f.move) f.run = true;
         if (flojera && flojera.mode === 'walk' && f.run) f.walk = true;
@@ -1711,9 +1736,14 @@ export default function LobbyPage() {
           )}
 
           {phase === 'lobby' && isHost && (
-            <button type="button" style={{ ...styles.smallButton, width: '100%', borderColor: '#f0b429' }} onClick={handleStartTutorial} disabled={tutorial.launching}>
-              {tutorial.launching ? 'Armando el tutorial...' : 'Tutorial (a jugar contra un bot)'}
-            </button>
+            <>
+              <button type="button" style={{ ...styles.smallButton, width: '100%', borderColor: '#f0b429' }} onClick={() => handleStartTutorial('patient')} disabled={tutorial.launching}>
+                {tutorial.launching ? 'Armando el tutorial...' : 'Tutorial (a jugar contra un bot)'}
+              </button>
+              <button type="button" style={{ ...styles.smallButton, width: '100%', borderColor: '#f0b429', marginTop: 6 }} onClick={() => handleStartTutorial('curator')} disabled={tutorial.launching}>
+                {tutorial.launching ? 'Armando el tutorial...' : 'Tutorial del Curador (a curar a un bot)'}
+              </button>
+            </>
           )}
 
           </div>
@@ -1924,8 +1954,15 @@ export default function LobbyPage() {
           <div style={sx(styles.resolvedBanner(false), { top: 150, fontSize: 15 })}>Entras en {Math.ceil(spawnMs / 1000)}s</div>
         )}
 
-        {tutorial.active && phase === 'action' && !isAsymRole && (() => {
-          const steps = [
+        {tutorial.active && phase === 'action' && (tutorial.mode === 'curator' ? isAsymRole : !isAsymRole) && (() => {
+          const steps = tutorial.mode === 'curator' ? [
+            ['move', 'Muévete con WASD o el joystick hasta alcanzar al Paciente.'],
+            ['melee', 'Pulsa G (o el botón del Atún Medicinal) cerca del Paciente: lo aturde 1.2 s.'],
+            ['skill', 'Usa una habilidad con Q, E, R o F.'],
+            ['allSkills', 'Prueba las cuatro habilidades. Cada una tiene su propia recarga.'],
+            ['cure', 'Haz que la HP del Paciente suba: el Curador gana si los cura a todos.'],
+            ['finish', 'Sigue curando al Paciente hasta que la partida termine.'],
+          ] : [
             ['move', 'Muévete con WASD o el joystick. Fácil.'],
             ['run', 'Sigue corriendo: la barra de Flojera baja al correr. Cansa, pe.'],
             ['walk', 'Mantén Shift (o el botón Lento) para caminar sin gastar Flojera, como debe ser.'],
@@ -1948,7 +1985,8 @@ export default function LobbyPage() {
                       {tutorial.flags[k] ? '✓' : i === current ? '→' : '-'} {text}
                     </div>
                   )))}
-                  {finished && <div style={{ color: '#62c9a0' }}>Tutorial completado, ya tienes tu alta. Gana cada Paciente que baja su HP a 0; el Curador gana si los cura a todos. Si la partida termina, el host puede volver al lobby.</div>}
+                  {finished && tutorial.mode === 'curator' && <div style={{ color: '#62c9a0' }}>Tutorial del Curador completado. Si la partida termina, el host puede volver al lobby y probar con gente de verdad.</div>}
+                  {finished && tutorial.mode !== 'curator' && <div style={{ color: '#62c9a0' }}>Tutorial completado, ya tienes tu alta. Gana cada Paciente que baja su HP a 0; el Curador gana si los cura a todos. Si la partida termina, el host puede volver al lobby.</div>}
                 </>
               )}
             </div>

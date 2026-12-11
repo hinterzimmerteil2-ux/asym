@@ -1009,4 +1009,12 @@ export const DE = [
 "LEICHENHALLE",
 "TREPPE",
 "AUSGANG",
+"Heiler-Tutorial (einen Bot heilen)",
+"Beweg dich mit WASD oder Joystick, bis du den Patienten erreichst.",
+"Drück G (oder den Knopf des Medizinischen Thunfischs) in der Nähe des Patienten: Er betäubt ihn 1,2 s lang.",
+"Nutze eine Fähigkeit mit Q, E, R oder F.",
+"Probier alle vier Fähigkeiten aus. Jede hat ihre eigene Abklingzeit.",
+"Bring die HP des Patienten zum Steigen: Der Heiler gewinnt, wenn er alle heilt.",
+"Heile den Patienten weiter, bis das Spiel endet.",
+"Heiler-Tutorial abgeschlossen. Endet das Spiel, kann der Host zur Lobby zurückkehren und es mit echten Leuten versuchen.",
 ];

@@ -872,6 +872,21 @@ test('tutorial (sala con bot): vida normal y sin Desgracias', () => {
   assert.strictEqual(room.gameState.desgracias.a['Con bot'], undefined);
 });
 
+test('tutorial del Curador: el Curador humano cura a un paciente bot con vida normal hasta darlo de alta', () => {
+  const { PATIENT_HP_MAX } = require('../src/Constants');
+  const room = new Room('tc');
+  const human = { readyState: 1, send() {} };
+  room.addPlayer('h', human, 'H');
+  room.addBot(room.hostId, true);
+  assert.strictEqual(room.tutorial, true);
+  assert.ok(room.players.get('h').isAsymRole);
+  assert.strictEqual(room.humanCurator(), true);
+  room.startMatch();
+  const bot = [...room.players.keys()].find((id) => room.players.get(id).isBot);
+  assert.strictEqual(room.gameState.patients[bot].maxHp, PATIENT_HP_MAX);
+  assert.ok(room.gameState.entities.h);
+});
+
 test('vida gigante solo en tutorial; partidas reales con vida normal', () => {
   const { TUTORIAL_PATIENT_HP_MAX } = require('../src/Constants');
   assert.ok(TUTORIAL_PATIENT_HP_MAX > 3.5e22 && TUTORIAL_PATIENT_HP_MAX < 3.6e22);
@@ -881,7 +896,7 @@ test('vida gigante solo en tutorial; partidas reales con vida normal', () => {
     room.addPlayer('c', sock, 'C');
     room.addPlayer('a', sock, 'A');
     room.addBot('c', tut);
-    room.players.get('c').isAsymRole = true;
+    for (const [id, pl] of room.players) pl.isAsymRole = id === (tut ? 'bot-1' : 'c');
     room.switchPhase('action', 'test');
     return room.gameState.patients.a;
   };

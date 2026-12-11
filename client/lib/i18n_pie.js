@@ -1009,4 +1009,12 @@ export const PIE = {
   1007: 'mr̥-dómos',
   1008: 'stéigʰ-nis',
   1009: 'h₁eks-h₁éi̯-tis',
+  1010: 'solh₂weh₁yetōr deyḱ-tom (dʰeh₁-tḗr h₂óyu dʰédʰeh₁ti)',
+  1011: 'gʷem kom WASD u̯é wérti-dʰeh₁-trom h₂ed tl̥h₂óm.',
+  1012: 'bʰeudʰ G (u̯é pisḱ-ós solh₂weh₁-tikos tag-trom) h₂ed tl̥h₂óm: bʰélweti 1.2 sékʷ.',
+  1013: 'néudeti dʰeh₁-tim kom Q, E, R u̯é F.',
+  1014: 'kʷetwóres dʰeh₁-tis-es perh₂-eh₁. h₁ékʷos sou̯-ós pelh₁-tis.',
+  1015: 'h₂ewg-eh₁ tl̥h₂ós HP: solh₂weh₁yetōr wéǵʰ-eti h₂óyu dʰédʰeh₁ti pántes.',
+  1016: 'h₂óyu dʰédʰeh₁ti tl̥h₂óm h₂ed h₂eǵ-tis tél-eti.',
+  1017: 'solh₂weh₁yetōr deyḱ-tom h₂ent-dʰeh₁-tis. h₂eǵ-tis h₂ent-dʰeh₁ti, tod host h₂epi-gʷem-eti: h₁ésmi-kʷe h₂ner-es.',
 };
