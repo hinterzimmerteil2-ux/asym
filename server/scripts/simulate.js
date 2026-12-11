@@ -94,4 +94,5 @@ for (const id of ids) {
 }
 Date.now = realNow;
 console.log(JSON.stringify(out, null, 1));
-process.exit(0);
+const broken = Object.values(out).some((v) => Object.keys(v.reasons).some((r) => r.startsWith('error')) || v.finished === 0);
+process.exit(args.check && broken ? 1 : 0);
