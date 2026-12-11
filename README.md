@@ -58,6 +58,17 @@ primero en entrar queda como rol asimétrico.
 Para probar Google/Discord necesitás cargar además las credenciales OAuth
 — ver `server/AUTH_README.md` secciones 3 y 4.
 
+## Simulador de equilibrio
+
+`cd server && npm run simulate -- --matches=150 --patients=6` juega partidas
+completas solo con bots (Curador y pacientes) con el reloj acelerado, sin
+pantalla ni red, y devuelve por cada Curador la tasa de victoria, la duración
+media, los pacientes eliminados y cuántas veces se usó cada habilidad y carta.
+Opciones: `--character=voorhees_jason`, `--map=<id>`, `--maxTicks=6000`.
+Sirve para comparar Curadores entre sí y detectar habilidades rotas o partidas
+que no terminan. La tasa absoluta no refleja partidas humanas, porque los
+pacientes bot no se coordinan y el Curador gana casi siempre.
+
 ## Deploy
 
 ### 1. Servidor → Render

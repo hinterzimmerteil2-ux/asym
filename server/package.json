@@ -6,6 +6,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "train:synergy": "node src/synergy/train.js",
+    "simulate": "node scripts/simulate.js",
     "test": "node --test --test-force-exit tests/game.test.js"
   },
   "engines": {
