@@ -19,6 +19,7 @@ import SkillIcon from '../components/SkillIcon';
 import { watchMedia, useInputMode } from '../lib/settings';
 import { protectNames } from '../lib/i18n';
 import HelpPanel from '../components/HelpPanel';
+import ProfilePanel from '../components/ProfilePanel';
 import { btn, UI } from '../lib/ui';
 import { readInvite, clearInvite, inviteUrl, showRoomInUrl } from '../lib/invite';
 import AdminPanel from '../components/AdminPanel';
@@ -393,6 +394,7 @@ export default function LobbyPage() {
   const [characters, setCharacters] = useState([]);
   const [cardCatalog, setCardCatalog] = useState([]);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [spawnMs, setSpawnMs] = useState(0);
   const [mapEvents, setMapEvents] = useState([]);
@@ -2285,6 +2287,7 @@ export default function LobbyPage() {
         </div>
 
         <button type="button" onClick={() => setHelpOpen(true)} style={sx(styles.helpButton, { top: 34, right: 8, width: 36, height: 36, zIndex: 30 })} title="Ayuda (H)" aria-label="Ayuda">?</button>
+        <button type="button" onClick={() => setProfileOpen(true)} style={sx(styles.helpButton, { top: 34, right: 50, width: 36, height: 36, zIndex: 30 })} title="Perfil y ranking" aria-label="Perfil y ranking">★</button>
         <button
           type="button"
           onClick={() => updateHitboxes({ ...hitboxes, on: !hitboxes.on })}
@@ -2341,6 +2344,7 @@ export default function LobbyPage() {
           <p style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', margin: 0, padding: '10px 16px', borderRadius: 2, background: 'rgba(19, 28, 34,0.9)', border: '2px solid #4b606e', fontSize: 14, zIndex: 25, textAlign: 'center', pointerEvents: 'none' }}>Gira el celular, así no se puede jugar</p>
         )}
         {adminOpen && isOp && <AdminPanel players={players} myPlayerId={myPlayerId} isHost={isHost} phase={phase} cards={cardCatalog} characters={characters} onOp={(id, on) => connRef.current?.send('set_op', { targetPlayerId: id, on })} onGrant={(g) => connRef.current?.send('admin_grant', g)} onStatus={(g) => connRef.current?.send('admin_status', g)} onTime={(g) => connRef.current?.send('admin_time', g)} onScale={(g) => connRef.current?.send('admin_scale', g)} onAttr={(g) => connRef.current?.send('admin_attr', g)} onClose={() => setAdminOpen(false)} />}
+        {profileOpen && <ProfilePanel characters={characters} onClose={() => setProfileOpen(false)} />}
         {helpOpen && <HelpPanel characters={characters} cards={cardCatalog} onClose={() => setHelpOpen(false)} />}
 
         {warn && (
