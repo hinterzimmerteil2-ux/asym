@@ -12,6 +12,7 @@ const { ensureReady } = require('./auth/db');
 const { registerCommunityRoutes } = require('./community');
 const { verifyToken } = require('./auth/jwt');
 const Security = require('./security');
+const Stats = require('./Stats');
 
 const PORT = process.env.PORT || 3001;
 const roomManager = new RoomManager();
@@ -56,6 +57,42 @@ const httpServer = http.createServer((req, res) => {
   if (url.pathname === '/rooms' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ rooms: roomManager.listRooms() }));
+    return;
+  }
+
+  if (url.pathname === '/leaderboard' && req.method === 'GET') {
+    if (!Security.rateLimit(`lb:${Security.clientIp(req)}`, 60, 60 * 1000)) {
+      Security.tooMany(res);
+      return;
+    }
+    Stats.leaderboard(20).then((leaders) => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ leaders }));
+    }).catch(() => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ leaders: [] }));
+    });
+    return;
+  }
+
+  if (url.pathname === '/profile' && req.method === 'GET') {
+    const session = verifyToken((req.headers.authorization || '').replace(/^Bearer /, ''));
+    if (!session) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Inicia sesión para ver tu perfil.' }));
+      return;
+    }
+    if (!Security.rateLimit(`profile:${session.userId}`, 30, 60 * 1000)) {
+      Security.tooMany(res);
+      return;
+    }
+    Stats.profile(session.userId).then((profile) => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ profile, account: session.kind === 'account', name: session.displayName }));
+    }).catch(() => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ profile: null, account: session.kind === 'account', name: session.displayName }));
+    });
     return;
   }
 
@@ -193,6 +230,8 @@ wss.on('connection', (ws, req) => {
 
         if (resuming) room.reattachPlayer(playerId, ws);
         else room.addPlayer(playerId, ws, playerName);
+        const joined = room.players.get(playerId);
+        if (joined) joined.account = session.kind === 'account';
         currentRoomId = roomId;
 
         ws.send(encode(MessageType.ROOM_JOINED, {

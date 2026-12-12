@@ -45,3 +45,31 @@ CREATE TABLE IF NOT EXISTS community_skills (
 );
 
 CREATE INDEX IF NOT EXISTS idx_community_skills_author ON community_skills(author_id);
+
+CREATE TABLE IF NOT EXISTS match_results (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  finished_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  map_id TEXT,
+  mode TEXT,
+  reason TEXT,
+  curator_won BOOLEAN NOT NULL,
+  duration_ms INTEGER NOT NULL DEFAULT 0,
+  patients INTEGER NOT NULL DEFAULT 0,
+  eliminated INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_match_results_finished ON match_results(finished_at DESC);
+
+CREATE TABLE IF NOT EXISTS match_players (
+  match_id UUID NOT NULL REFERENCES match_results(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL,
+  user_name TEXT NOT NULL,
+  is_account BOOLEAN NOT NULL DEFAULT false,
+  role TEXT NOT NULL,
+  character_id TEXT,
+  outcome TEXT NOT NULL,
+  desgracias INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (match_id, user_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_match_players_user ON match_players(user_id);

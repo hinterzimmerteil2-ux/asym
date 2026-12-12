@@ -9,6 +9,7 @@ const Cards = require('./Cards');
 const Roles = require('./Roles');
 const Resources = require('./Resources');
 const Towers = require('./Towers');
+const Stats = require('./Stats');
 const Oi = require('./Oi');
 const SuperAbilities = require('./SuperAbilities');
 const CardEffects = require('./CardEffects');
@@ -4786,6 +4787,11 @@ class Room {
       }
     }
     this.broadcast(MessageType.GAME_OVER, { curatorWon, patientResults, reason });
+    try {
+      Stats.record(Stats.buildSummary(this, patientResults, curatorWon, reason)).catch((err) => console.warn('Stats: no se guardó la partida:', err.message));
+    } catch (err) {
+      console.warn('Stats: resumen inválido:', err.message);
+    }
     for (const [playerId, book] of Object.entries(this.gameState.desgracias || {})) {
       const items = Object.entries(book).map(([label, amount]) => ({ label, amount, axis: DESGRACIA_AXES[label] || 'r' }));
       const total = items.reduce((sum, i) => sum + i.amount, 0);

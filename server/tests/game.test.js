@@ -3209,3 +3209,31 @@ test('Desgracias: primer golpe, combo al Curador, cura doble y cierres de partid
   room.gainExacerbacion(e.b, clock.t + 9500);
   assert.strictEqual(room.gameState.desgracias.b['Primer golpe'], undefined);
 });
+
+test('Stats.buildSummary: ignora tutorial y admin, resume resultados por rol', () => {
+  const Stats = require('../src/Stats');
+  const room = new Room('stats');
+  const sock = { readyState: 1, send() {} };
+  room.addPlayer('cur', sock, 'Cur');
+  room.addPlayer('pa', sock, 'Pa');
+  room.addPlayer('pb', sock, 'Pb');
+  room.players.get('pa').account = true;
+  room.startMatch();
+  const results = { pa: { hp: 0, status: 'self_won' }, pb: { hp: 120, status: 'eliminated' } };
+  const s = Stats.buildSummary(room, results, false, 'timeout');
+  assert.strictEqual(s.players.length, 3);
+  assert.strictEqual(s.patients, 2);
+  assert.strictEqual(s.eliminated, 1);
+  const byId = Object.fromEntries(s.players.map((p) => [p.userId, p]));
+  assert.strictEqual(byId.cur.role, 'curator');
+  assert.strictEqual(byId.cur.outcome, 'lost');
+  assert.strictEqual(byId.pa.outcome, 'won');
+  assert.strictEqual(byId.pa.isAccount, true);
+  assert.strictEqual(byId.pb.outcome, 'lost');
+  assert.strictEqual(Stats.outcomeFor('patient', true, 'timeout'), 'survived');
+  room.tutorial = true;
+  assert.strictEqual(Stats.buildSummary(room, results, false, 'x'), null);
+  room.tutorial = false;
+  room.gameState.adminUsed = true;
+  assert.strictEqual(Stats.buildSummary(room, results, false, 'x'), null);
+});
