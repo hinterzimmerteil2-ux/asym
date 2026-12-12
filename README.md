@@ -124,3 +124,15 @@ La lógica de juego real (qué pasa en cada tick, qué acciones existen en fase
 de turnos, cuándo cambia de fase) son placeholders en `server/src/Room.js` —
 marcados con comentarios `// Placeholder`. Ahí es donde vas a meter las
 reglas concretas de tu juego.
+
+## Estructura de Room.js
+
+`server/src/Room.js` guarda el estado de la sala y el bucle principal (`tick`, `stepPhysics`, `endGame`). Lo demás está repartido en módulos que se mezclan en `Room.prototype`, así que dentro de ellos `this` sigue siendo la sala:
+
+- `RoomShared.js`: requires, constantes y ayudantes comunes.
+- `RoomBots.js`: bots de pacientes, Curador y lobby, y `botThink`.
+- `RoomAdmin.js`: operadores y comandos de admin.
+- `RoomLobby.js`: votos, modos, mapas, cosméticos y chat.
+- `RoomZones.js`: astral, suero, módulos, zonas y transporte.
+- `RoomCards.js`: draft, cartas, supers, comida y Desgracias.
+- `RoomSelfDamage.js`: minijuegos de autodaño.
