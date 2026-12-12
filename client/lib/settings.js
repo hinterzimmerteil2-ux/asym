@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 const STORE = 'asym_settings';
-const DEFAULTS = { quality: 0.5, fps: false, auto: true, shiftMode: 'toggle', slowMode: 'hold', sfx: 0.6, detectTouch: true, inputMode: 'touch' };
+const DEFAULTS = { quality: 0.5, fps: false, auto: true, shiftMode: 'toggle', slowMode: 'hold', sfx: 0.6, ambient: 0.35, captions: false, palette: 'off', calm: false, detectTouch: true, inputMode: 'touch' };
 const INPUT_MODES = ['touch', 'mixed', 'keyboard'];
 const TOUCH_SEEN = 'asym_touch_seen';
 const touchListeners = new Set();
@@ -43,6 +43,11 @@ function load() {
       cache.fps = Boolean(raw.fps);
       const sv = Number(raw.sfx);
       if (Number.isFinite(sv)) cache.sfx = Math.max(0, Math.min(1, sv));
+      const av = Number(raw.ambient);
+      if (Number.isFinite(av)) cache.ambient = Math.max(0, Math.min(1, av));
+      if (typeof raw.captions === 'boolean') cache.captions = raw.captions;
+      if (typeof raw.calm === 'boolean') cache.calm = raw.calm;
+      if (['off', 'deuter', 'protan', 'tritan'].includes(raw.palette)) cache.palette = raw.palette;
       if (typeof raw.auto === 'boolean') cache.auto = raw.auto;
       if (['hold', 'toggle', 'mixed'].includes(raw.shiftMode)) cache.shiftMode = raw.shiftMode;
       if (['hold', 'toggle', 'mixed'].includes(raw.slowMode)) cache.slowMode = raw.slowMode;

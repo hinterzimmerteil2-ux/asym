@@ -215,3 +215,9 @@ html[lang="x-skb"] * { font-variation-settings: inherit; }
   div[style*="position: fixed"][style*="z-index: 60"] { animation: none; }
   button { transition: none; }
 }
+html.calm[lang="x-skb"] { animation: none; }
+html.calm .heart-pulse { animation: none; }
+html.calm .run-line, html.calm .draft-card { animation: none; transition: none; }
+html.calm div[style*="position: fixed"][style*="z-index: 60"] { animation: none; }
+html.calm button { transition: none; }
+html.calm .sd-anim, html.calm .gate-run, html.calm .gate-run i { animation: none !important; }

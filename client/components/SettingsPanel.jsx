@@ -135,7 +135,31 @@ export default function SettingsPanel({ onClose, lang, onLang, langs = [] }) {
         <div style={styles.card}>
           <div style={styles.rowTop}><span>Volumen de sonidos</span><span>{Math.round((s.sfx ?? 0.6) * 100)}%</span></div>
           <input type="range" min="0" max="1" step="0.05" value={s.sfx ?? 0.6} onChange={(e) => setSettings({ sfx: parseFloat(e.target.value) })} style={{ width: '100%' }} />
-          <p style={styles.hint}>Pasos, lanzas clavadas y curas se oyen según distancia y piso. A 0% todo en silencio.</p>
+          <p style={styles.hint}>Pasos, golpes, lanzas, habilidades y curas se oyen según distancia y piso. A 0% todo en silencio.</p>
+          <div style={{ ...styles.rowTop, marginTop: 12 }}><span>Volumen del ambiente</span><span>{Math.round((s.ambient ?? 0.35) * 100)}%</span></div>
+          <input type="range" min="0" max="1" step="0.05" value={s.ambient ?? 0.35} onChange={(e) => setSettings({ ambient: parseFloat(e.target.value) })} style={{ width: '100%' }} />
+          <p style={styles.hint}>Zumbido de luces, goteras y monitores lejanos durante la partida, distinto según el mapa. A 0% se apaga.</p>
+        </div>
+
+        <h3 style={styles.section}>Accesibilidad</h3>
+        <div style={styles.card}>
+          <label style={styles.check}>
+            <input type="checkbox" checked={Boolean(s.captions)} onChange={(e) => setSettings({ captions: e.target.checked })} />
+            Subtítulos de sonidos
+          </label>
+          <p style={styles.hint}>Escribe en pantalla lo que suena, con una flecha hacia donde viene. Funciona aunque tengas el volumen a 0%.</p>
+          <div style={{ ...styles.rowTop, marginTop: 12 }}><span>Ayuda para daltonismo</span></div>
+          <div style={styles.presets}>
+            {[['off', 'Sin ajuste'], ['deuter', 'Rojo y verde (deuteranopia)'], ['protan', 'Rojo y verde (protanopia)'], ['tritan', 'Azul y amarillo (tritanopia)']].map(([v, name]) => (
+              <button key={v} type="button" onClick={() => setSettings({ palette: v })} style={styles.preset((s.palette || 'off') === v)}>{name}</button>
+            ))}
+          </div>
+          <p style={styles.hint}>Corrige los colores de toda la pantalla para que rojo y verde (o azul y amarillo) se distingan mejor. Puede bajar un poco los FPS en equipos modestos.</p>
+          <label style={{ ...styles.check, marginTop: 12 }}>
+            <input type="checkbox" checked={Boolean(s.calm)} onChange={(e) => setSettings({ calm: e.target.checked })} />
+            Reducir animaciones
+          </label>
+          <p style={styles.hint}>Quita pulsos, desplazamientos y la animación de las letras SKB. La cámara y el juego siguen igual.</p>
         </div>
 
         <h3 style={styles.section}>Modo de teclas</h3>

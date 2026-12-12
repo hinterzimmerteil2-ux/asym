@@ -15,7 +15,7 @@ import {
 } from '../lib/session';
 import dynamic from 'next/dynamic';
 import { facingOf, setMcAim, mcAimPoint, mcAimAt, setAimSlope, aimSlope, setLobbyThemePref, setLobbyThemeRoom, getLobbyThemePref, LOBBY_THEME_LIST } from '../lib/sceneApi';
-import { play as playSfx, trackSteps, unlockAudio } from '../lib/sfx';
+import { play as playSfx, trackSteps, trackClock, startAmbience, stopAmbience, unlockAudio } from '../lib/sfx';
 import SkillIcon from '../components/SkillIcon';
 import { watchMedia, useInputMode } from '../lib/settings';
 import { protectNames } from '../lib/i18n';
@@ -485,6 +485,15 @@ export default function LobbyPage() {
   useEffect(() => { sessionTokenRef.current = sessionToken; }, [sessionToken]);
   useEffect(() => { myPlayerIdRef.current = myPlayerId; }, [myPlayerId]);
 
+  useEffect(() => {
+    if (status !== 'in_room' || phase !== 'action' || gameOverInfo) {
+      stopAmbience();
+      return undefined;
+    }
+    startAmbience(mapId);
+    return () => stopAmbience();
+  }, [status, phase, mapId, gameOverInfo]);
+
   const hasConnectedOnceRef = useRef(false);
   useEffect(() => {
     const shouldConnect = status === 'logged_in' || status === 'in_room';
@@ -623,6 +632,7 @@ export default function LobbyPage() {
             sdRef.current = payload.flojera?.[myPlayerIdRef.current]?.sdGame ? { ...payload.flojera[myPlayerIdRef.current].sdGame, at: performance.now() } : null;
             setPatients(payload.patients || {});
             setTimeRemainingMs(payload.timeRemainingMs ?? null);
+            trackClock(payload.timeRemainingMs, payload.timeFrozen);
             setTimeFrozen(Boolean(payload.timeFrozen));
             setTimeScale(payload.timeScale || 1);
             if (payload.flojera && myPlayerIdRef.current) {
@@ -653,6 +663,7 @@ export default function LobbyPage() {
           case 'curator_pulse_result': {
             const caster = entitiesRef.current[payload.playerId];
             if (caster && payload.healedPlayerIds?.length) playSfx('cure', caster.x, caster.y || 0, caster.z, payload.playerId === myPlayerIdRef.current);
+            if (caster && !payload.silent && !payload.healedPlayerIds?.length) playSfx('skill', caster.x, caster.y || 0, caster.z, payload.playerId === myPlayerIdRef.current);
             if (caster && !payload.silent) {
               const effect = {
                 id: `fx${++effectCounterRef.current}`,
@@ -712,13 +723,15 @@ export default function LobbyPage() {
             break;
           }
           case 'hit_fx': {
+            const hitter = entitiesRef.current[payload.playerId];
+            if (hitter) playSfx('hit', hitter.x, hitter.y || 0, hitter.z, payload.playerId === myPlayerIdRef.current);
             const effect = { id: `fx${++effectCounterRef.current}`, casterId: payload.playerId, kind: 'hit', boxes: payload.boxes, startedAt: Date.now() };
             setEffects((prev) => [...prev.filter((e) => Date.now() - e.startedAt < 1500), effect]);
             break;
           }
           case 'card_result': {
             const caster = entitiesRef.current[payload.playerId];
-            if (caster && !payload.silent && payload.cardId === 'lanza_quijote') playSfx('spear', caster.x, caster.y || 0, caster.z, payload.playerId === myPlayerIdRef.current);
+            if (caster && !payload.silent) playSfx(payload.cardId === 'lanza_quijote' ? 'spear' : 'card', caster.x, caster.y || 0, caster.z, payload.playerId === myPlayerIdRef.current);
             if (caster && !payload.silent) {
               const effect = {
                 id: `fx${++effectCounterRef.current}`,
@@ -741,10 +754,14 @@ export default function LobbyPage() {
           case 'pong':
             if (pingSentRef.current) setPing(Math.round(performance.now() - pingSentRef.current));
             break;
-          case 'game_over':
+          case 'game_over': {
+            const mineResult = payload.patientResults?.[myPlayerIdRef.current];
+            const won = mineResult ? mineResult.status === 'self_won' || mineResult.status === 'timeout' : Boolean(payload.curatorWon);
+            playSfx(won ? 'win' : 'lose', 0, 0, 0, true);
             setGameOverInfo(payload);
             setLastAward(null);
             break;
+          }
           case 'desgracias_award':
             setLastAward(payload);
             setDesgracias((prev) => {

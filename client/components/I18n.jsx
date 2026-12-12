@@ -6,6 +6,8 @@ import { btn } from '../lib/ui';
 import SettingsPanel from './SettingsPanel';
 import FpsCounter from './FpsCounter';
 import AutoQuality from './AutoQuality';
+import CueCaptions from './CueCaptions';
+import { applyPalette } from '../lib/colorblind';
 import { useSettings } from '../lib/settings';
 
 const ATTRS = ['title', 'placeholder', 'aria-label', 'alt'];
@@ -126,6 +128,12 @@ export default function I18n() {
   useEffect(() => {
     document.documentElement.classList.toggle('lowfx', ui.quality < 1);
   }, [ui.quality]);
+  useEffect(() => {
+    document.documentElement.classList.toggle('calm', Boolean(ui.calm));
+  }, [ui.calm]);
+  useEffect(() => {
+    applyPalette(ui.palette);
+  }, [ui.palette]);
 
   const choose = (next) => {
     langRef.current = next;
@@ -140,6 +148,7 @@ export default function I18n() {
     {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} lang={lang} onLang={choose} langs={LANGS} />}
     {ui.fps && <FpsCounter />}
     <AutoQuality />
+    <CueCaptions />
     <div translate="no" style={{ position: 'fixed', top: 3, right: 3, zIndex: 500, display: 'flex', gap: 3 }}>
       <button type="button" onClick={() => setSettingsOpen(true)} title="Ajustes" aria-label="Ajustes" style={{ ...btn.secondary(false), padding: '3px 9px', fontSize: 13, background: 'rgba(19, 28, 34, 0.92)' }}>⚙</button>
       {!narrow && LANGS.map((l) => (

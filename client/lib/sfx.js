@@ -98,13 +98,41 @@ function noise(c, g, freq, q, t0, dur) {
   s.stop(t0 + dur);
 }
 
+const CAPTION = {
+  step: 'Pasos',
+  spear: 'Lanza clavada',
+  cure: 'Curación',
+  hit: 'Golpe',
+  skill: 'Habilidad',
+  card: 'Carta usada',
+  tick: 'Se acaba el tiempo',
+  win: 'Victoria',
+  lose: 'Derrota',
+  drip: 'Gotea agua a lo lejos',
+  beep: 'Pitido de un monitor lejano',
+  creak: 'Cruje la estructura',
+};
+
+let cueFn = null;
+
+export function setCueListener(fn) {
+  cueFn = fn;
+}
+
+function cue(kind, sp, own) {
+  if (!cueFn || !getSettings().captions || !CAPTION[kind]) return;
+  const side = own || !sp ? 0 : sp.pan < -0.35 ? -1 : sp.pan > 0.35 ? 1 : 0;
+  cueFn({ text: CAPTION[kind], side, own: Boolean(own), muffled: Boolean(sp && sp.muffle) });
+}
+
 export function play(kind, x, y, z, own = false) {
+  const sp = spatial(x, y, z, own);
+  if (!sp || sp.vol < 0.01) return;
+  cue(kind, sp, own);
   const level = getSettings().sfx;
   if (!(level > 0)) return;
   const c = ensure();
   if (!c || c.state !== 'running') return;
-  const sp = spatial(x, y, z, own);
-  if (!sp || sp.vol < 0.01) return;
   master.gain.value = level;
   const t0 = c.currentTime;
   if (kind === 'step') {
@@ -123,7 +151,43 @@ export function play(kind, x, y, z, own = false) {
     envelope(g, v, t0, 0.01, 0.45);
     tone(c, g, 'sine', 523, 0, t0, 0.2);
     tone(c, g, 'sine', 784, 0, t0 + 0.12, 0.3);
+  } else if (kind === 'hit') {
+    const { g, v } = chain(sp, 0.8);
+    envelope(g, v, t0, 0.003, 0.18);
+    tone(c, g, 'sine', 160, 45, t0, 0.16);
+    noise(c, g, 900, 0.8, t0, 0.1);
+  } else if (kind === 'skill') {
+    const { g, v } = chain(sp, 0.6);
+    envelope(g, v, t0, 0.04, 0.4);
+    tone(c, g, 'triangle', 260, 880, t0, 0.35);
+    noise(c, g, 2400, 1.5, t0, 0.2);
+  } else if (kind === 'card') {
+    const { g, v } = chain(sp, 0.45);
+    envelope(g, v, t0, 0.005, 0.18);
+    tone(c, g, 'square', 660, 880, t0, 0.12);
+  } else if (kind === 'tick') {
+    const { g, v } = chain(sp, 0.35);
+    envelope(g, v, t0, 0.002, 0.07);
+    tone(c, g, 'sine', 1000, 0, t0, 0.05);
+  } else if (kind === 'win' || kind === 'lose') {
+    const { g, v } = chain(sp, 0.7);
+    envelope(g, v, t0, 0.02, 1.3);
+    const notes = kind === 'win' ? [523, 659, 784, 1047] : [392, 330, 262, 196];
+    notes.forEach((f, i) => tone(c, g, kind === 'win' ? 'triangle' : 'sawtooth', f, 0, t0 + i * 0.16, 0.5));
   }
+}
+
+let lastSec = -1;
+
+export function trackClock(ms, frozen) {
+  if (frozen || ms == null || ms <= 0 || ms > 30000) {
+    lastSec = -1;
+    return;
+  }
+  const sec = Math.ceil(ms / 1000);
+  if (sec === lastSec) return;
+  lastSec = sec;
+  play('tick', L.x, L.y, L.z, true);
 }
 
 export function trackSteps(entities, myId) {
@@ -142,4 +206,149 @@ export function trackSteps(entities, myId) {
       stepAcc.set(id, acc);
     }
   }
+}
+
+const PROFILES = {
+  default: { drone: 52, hum: 0, air: 0.5, events: ['drip', 'creak'] },
+  hospital: { drone: 61, hum: 120, air: 0.35, events: ['beep', 'drip'] },
+  custom: { drone: 58, hum: 100, air: 0.4, events: ['drip', 'creak', 'beep'] },
+};
+PROFILES.general = PROFILES.hospital;
+PROFILES.random = PROFILES.hospital;
+
+let amb = null;
+
+function airBuffer(c) {
+  const buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+  const d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < d.length; i++) {
+    last = last * 0.96 + (Math.random() * 2 - 1) * 0.04;
+    d[i] = last * 8;
+  }
+  return buf;
+}
+
+function ambientEvent(c, kind) {
+  const level = getSettings().ambient;
+  const pan = Math.random() * 2 - 1;
+  cue(kind, { pan, muffle: false }, false);
+  if (!(level > 0)) return;
+  const g = c.createGain();
+  g.gain.value = 0;
+  let out = g;
+  if (c.createStereoPanner) {
+    const p = c.createStereoPanner();
+    p.pan.value = pan;
+    g.connect(p);
+    out = p;
+  }
+  out.connect(c.destination);
+  const t0 = c.currentTime;
+  const v = Math.max(0.0001, level * 0.35);
+  if (kind === 'drip') {
+    envelope(g, v, t0, 0.002, 0.22);
+    tone(c, g, 'sine', 1800, 800, t0, 0.1);
+  } else if (kind === 'beep') {
+    envelope(g, v * 0.6, t0, 0.004, 0.1);
+    tone(c, g, 'sine', 880, 0, t0, 0.09);
+    const g2 = c.createGain();
+    g2.gain.value = 0;
+    g2.connect(out);
+    envelope(g2, v * 0.6, t0 + 0.3, 0.004, 0.1);
+    tone(c, g2, 'sine', 880, 0, t0 + 0.3, 0.09);
+  } else {
+    envelope(g, v * 0.7, t0, 0.3, 0.8);
+    const s = c.createBufferSource();
+    s.buffer = noiseBuf;
+    s.loop = true;
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 9;
+    f.frequency.setValueAtTime(180, t0);
+    f.frequency.exponentialRampToValueAtTime(420, t0 + 1);
+    s.connect(f);
+    f.connect(g);
+    s.start(t0);
+    s.stop(t0 + 1.2);
+  }
+  setTimeout(() => { try { out.disconnect(); } catch (e) {} }, 2500);
+}
+
+export function stopAmbience() {
+  if (!amb) return;
+  const a = amb;
+  amb = null;
+  clearTimeout(a.timer);
+  clearInterval(a.sync);
+  a.nodes.forEach((n) => { try { n.stop(); } catch (e) {} });
+  try { a.out.disconnect(); } catch (e) {}
+}
+
+export function startAmbience(mapId) {
+  stopAmbience();
+  const c = ensure();
+  if (!c) return;
+  const p = PROFILES[mapId] || PROFILES.custom;
+  const out = c.createGain();
+  out.gain.value = 0;
+  out.connect(c.destination);
+  const nodes = [];
+  const lp = c.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 150;
+  lp.connect(out);
+  [p.drone, p.drone * 1.007].forEach((f) => {
+    const o = c.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.value = f;
+    const og = c.createGain();
+    og.gain.value = 0.35;
+    o.connect(og);
+    og.connect(lp);
+    o.start();
+    nodes.push(o);
+  });
+  if (p.hum) {
+    [p.hum, p.hum * 2].forEach((f, i) => {
+      const o = c.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = f;
+      const og = c.createGain();
+      og.gain.value = i ? 0.03 : 0.06;
+      o.connect(og);
+      og.connect(out);
+      o.start();
+      nodes.push(o);
+    });
+  }
+  const air = c.createBufferSource();
+  air.buffer = airBuffer(c);
+  air.loop = true;
+  const ag = c.createGain();
+  ag.gain.value = p.air * 0.25;
+  const af = c.createBiquadFilter();
+  af.type = 'lowpass';
+  af.frequency.value = 520;
+  air.connect(af);
+  af.connect(ag);
+  ag.connect(out);
+  air.start();
+  nodes.push(air);
+  const state = { out, nodes, timer: null, sync: null };
+  const apply = () => {
+    const lv = getSettings().ambient;
+    out.gain.setTargetAtTime(lv > 0 ? lv * 0.5 : 0, c.currentTime, 0.2);
+  };
+  apply();
+  state.sync = setInterval(apply, 400);
+  const next = () => {
+    state.timer = setTimeout(() => {
+      if (amb !== state) return;
+      if (c.state === 'running' && !document.hidden) ambientEvent(c, p.events[Math.floor(Math.random() * p.events.length)]);
+      next();
+    }, 5000 + Math.random() * 8000);
+  };
+  next();
+  amb = state;
 }
