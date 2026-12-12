@@ -1035,4 +1035,6 @@ export const DE = [
 "Konnte nicht geladen werden. Versuch es in einer Weile nochmal.",
 "Du bist Gast: Deine Spiele werden gespeichert, aber nur Konten kommen in die Rangliste.",
 "Sieg",
+"Falls er geschlafen hat, kann es bis zu eine Minute dauern.",
+"Der Server wacht gerade auf, das kann bis zu eine Minute dauern.",
 ];

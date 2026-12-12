@@ -1035,4 +1035,6 @@ export const PIE = {
   1033: 'ne dʰeh₁-tos bʰer-tós. peru̯-eh₁ h₂epi h₂eǵ-tis-ei.',
   1034: 'ghos-tis h₁ési: tu̯os h₂eǵ-tis-es gʷʰer-ontor, h₂ed mónos h₂ekʷ-es sth₂-tí gʷem-onti.',
   1035: 'u̯ik-tis',
+  1036: 'ǵʰ éi sup-nós h₁ést, tis h₁ekʷ-ét mén-ti mon-ós h₁éy-ei.',
+  1037: 'h₂eǵ-tis-es sup-nós h₁eǵʰ-nú-ti, mén-ti mon-ós h₁éy-ei.',
 };

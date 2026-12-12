@@ -11,6 +11,7 @@ import {
   redirectToOAuthLogin,
   clearSession,
   updateDisplayName,
+  watchServer,
 } from '../lib/session';
 import dynamic from 'next/dynamic';
 import { facingOf, setMcAim, mcAimPoint, mcAimAt, setAimSlope, aimSlope, setLobbyThemePref, setLobbyThemeRoom, getLobbyThemePref, LOBBY_THEME_LIST } from '../lib/sceneApi';
@@ -390,6 +391,17 @@ export default function LobbyPage() {
   const [lastActionFeedback, setLastActionFeedback] = useState(null);
   const [gameOverInfo, setGameOverInfo] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
+  const [serverWaking, setServerWaking] = useState(false);
+  const [slowReconnect, setSlowReconnect] = useState(false);
+  useEffect(() => watchServer(setServerWaking), []);
+  useEffect(() => {
+    if (isConnected || (status !== 'logged_in' && status !== 'in_room')) {
+      setSlowReconnect(false);
+      return undefined;
+    }
+    const t = setTimeout(() => setSlowReconnect(true), 6000);
+    return () => clearTimeout(t);
+  }, [isConnected, status]);
   const [hostId, setHostId] = useState(null);
   const [characters, setCharacters] = useState([]);
   const [cardCatalog, setCardCatalog] = useState([]);
@@ -2371,7 +2383,10 @@ export default function LobbyPage() {
         )}
 
         {!isConnected && (
-          <p style={sx(styles.reconnectingOverlay, { top: 48, zIndex: 35 })}>Servidor en UCI, reconectando...</p>
+          <p style={sx(styles.reconnectingOverlay, { top: 48, zIndex: 35 })}>
+            Servidor en UCI, reconectando...
+            {(slowReconnect || serverWaking) && <span style={{ display: 'block', marginTop: 4, fontSize: 12, fontWeight: 400 }}>Si estaba dormido, puede tardar hasta un minuto.</span>}
+          </p>
         )}
 
         {cosmeticsOpen && phase === 'lobby' && (
@@ -2512,6 +2527,8 @@ export default function LobbyPage() {
           <span style={styles.dot(status)} />
           <span style={styles.statusText}>{statusLabel(status)}</span>
         </header>
+
+        {(serverWaking || (status === 'logged_in' && slowReconnect)) && <p style={{ ...styles.phaseLabel, marginBottom: 12 }}>El servidor está despertando, puede tardar hasta un minuto.</p>}
 
         {status === 'checking_session' && <p style={styles.phaseLabel}>Cargando...</p>}
 

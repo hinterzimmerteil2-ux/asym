@@ -43,6 +43,47 @@ export async function loginAsGuest(displayName) {
   return data.token;
 }
 
+const KEEP_ALIVE_MS = 4 * 60 * 1000;
+const RETRY_MS = 5000;
+const SLOW_MS = 3000;
+const PING_TIMEOUT_MS = 70000;
+
+export async function pingServer() {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), PING_TIMEOUT_MS) : null;
+  try {
+    const response = await fetch(`${SERVER_URL}/health`, { cache: 'no-store', signal: ctrl?.signal });
+    return response.ok;
+  } catch {
+    return false;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+export function watchServer(onWaking) {
+  let stopped = false;
+  let timer = null;
+  async function run() {
+    if (stopped) return;
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      timer = setTimeout(run, KEEP_ALIVE_MS);
+      return;
+    }
+    const slow = setTimeout(() => { if (!stopped) onWaking(true); }, SLOW_MS);
+    const ok = await pingServer();
+    clearTimeout(slow);
+    if (stopped) return;
+    onWaking(!ok);
+    timer = setTimeout(run, ok ? KEEP_ALIVE_MS : RETRY_MS);
+  }
+  run();
+  return () => {
+    stopped = true;
+    if (timer) clearTimeout(timer);
+  };
+}
+
 export function redirectToOAuthLogin(provider) {
   window.location.href = `${SERVER_URL}/auth/${provider}`;
 }

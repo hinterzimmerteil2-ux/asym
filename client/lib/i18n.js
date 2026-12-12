@@ -1039,6 +1039,8 @@ const PAIRS = [
 ["No se pudo cargar. Prueba de nuevo en un rato.","Couldn't load. Try again in a while."],
 ["Eres invitado: tus partidas se guardan, pero solo las cuentas entran al ranking.","You're a guest: your matches are saved, but only accounts make the ranking."],
 ["Victoria","Win"],
+["Si estaba dormido, puede tardar hasta un minuto.","If it was asleep, it can take up to a minute."],
+["El servidor está despertando, puede tardar hasta un minuto.","The server is waking up, it can take up to a minute."],
 ];
 
 const MAPS = { 'en-GB': new Map(), de: new Map(), pie: new Map(), skb: new Map() };
