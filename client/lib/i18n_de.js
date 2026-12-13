@@ -1059,4 +1059,5 @@ export const DE = [
 "Wasser tropft in der Ferne",
 "Piepen eines fernen Monitors",
 "Das Gebäude knarrt",
+"Konten sind gerade nicht verfügbar. Du kannst ohne Konto spielen.",
 ];

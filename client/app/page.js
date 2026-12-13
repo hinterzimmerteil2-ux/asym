@@ -393,7 +393,8 @@ export default function LobbyPage() {
   const [isConnected, setIsConnected] = useState(false);
   const [serverWaking, setServerWaking] = useState(false);
   const [slowReconnect, setSlowReconnect] = useState(false);
-  useEffect(() => watchServer(setServerWaking), []);
+  const [accountsDown, setAccountsDown] = useState(false);
+  useEffect(() => watchServer(setServerWaking, (db) => setAccountsDown(db === false)), []);
   useEffect(() => {
     if (isConnected || (status !== 'logged_in' && status !== 'in_room')) {
       setSlowReconnect(false);
@@ -2556,17 +2557,18 @@ export default function LobbyPage() {
                 <span>Te citaron a la sala</span> <b>{invite}</b>
               </div>
             )}
+            {accountsDown && <p style={styles.phaseLabel}>Las cuentas no están disponibles ahora. Puedes jugar sin cuenta.</p>}
             <button
-              style={styles.oauthButton(oauthLoading !== null)}
+              style={styles.oauthButton(oauthLoading !== null || accountsDown)}
               onClick={() => { setOauthLoading('google'); redirectToOAuthLogin('google'); }}
-              disabled={oauthLoading !== null}
+              disabled={oauthLoading !== null || accountsDown}
             >
               {oauthLoading === 'google' ? 'Redirigiendo...' : (<><span>Vende tus datos a cierta empresa multimillonaria</span><span style={{ display: 'block', fontSize: 12, fontWeight: 400, marginTop: 2 }}>Continuar con Google</span></>)}
             </button>
             <button
-              style={styles.oauthButton(oauthLoading !== null)}
+              style={styles.oauthButton(oauthLoading !== null || accountsDown)}
               onClick={() => { setOauthLoading('discord'); redirectToOAuthLogin('discord'); }}
-              disabled={oauthLoading !== null}
+              disabled={oauthLoading !== null || accountsDown}
             >
               {oauthLoading === 'discord' ? 'Redirigiendo...' : (<><span>Vende tu alma a la aplicación con moderación de 4chan</span><span style={{ display: 'block', fontSize: 12, fontWeight: 400, marginTop: 2 }}>Continuar con Discord</span></>)}
             </button>

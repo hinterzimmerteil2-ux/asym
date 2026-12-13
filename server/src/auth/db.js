@@ -12,6 +12,8 @@ const pool = new Pool({
 pool.on('error', () => {});
 
 let ready = null;
+let up = null;
+let lastCheck = 0;
 
 function dbHost() {
   try {
@@ -23,12 +25,24 @@ function dbHost() {
 
 function ensureReady() {
   if (!ready) {
-    ready = initSchemaRetry().catch((err) => {
-      ready = null;
-      throw err;
-    });
+    lastCheck = Date.now();
+    ready = initSchemaRetry().then(
+      () => {
+        up = true;
+      },
+      (err) => {
+        up = false;
+        ready = null;
+        throw err;
+      }
+    );
   }
   return ready;
+}
+
+function status() {
+  if (up === false && !ready && Date.now() - lastCheck > 60000) ensureReady().catch(() => {});
+  return up;
 }
 
 async function initSchemaRetry() {
@@ -109,4 +123,4 @@ async function updateDisplayName(userId, displayName) {
   return result.rows[0] || null;
 }
 
-module.exports = { pool, initSchema, ensureReady, findOrCreateUser, getUserById, updateDisplayName };
+module.exports = { pool, initSchema, ensureReady, status, findOrCreateUser, getUserById, updateDisplayName };

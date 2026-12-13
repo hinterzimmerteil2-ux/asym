@@ -1058,4 +1058,5 @@ export const PIE = {
   1057: 'h₂ep-s dʰreh₁-ti dlongʰ-ós',
   1058: 'pip-tis dlongʰ-ós wéi-tis-os',
   1059: 'dʰeh₁-tis-eh₂ krep-ti',
+  1060: 'h₂ewh₂-tis-es ne h₁ésnti nún, h₂ekʷ-et ne-h₂ewh₂-tis-ōs lúdʰ-eh₂-ti.',
 };

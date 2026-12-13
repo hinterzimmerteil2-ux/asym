@@ -8,7 +8,7 @@ const Characters = require('./Characters');
 const Cards = require('./Cards');
 const Roles = require('./Roles');
 const { registerAuthRoutes } = require('./auth/routes');
-const { ensureReady } = require('./auth/db');
+const { ensureReady, status: dbStatus } = require('./auth/db');
 const { registerCommunityRoutes } = require('./community');
 const { verifyToken } = require('./auth/jwt');
 const Security = require('./security');
@@ -50,7 +50,7 @@ const httpServer = http.createServer((req, res) => {
 
   if (url.pathname === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ status: 'ok', rooms: roomManager.roomCount() }));
+    res.end(JSON.stringify({ status: 'ok', rooms: roomManager.roomCount(), db: dbStatus() }));
     return;
   }
 

@@ -53,15 +53,17 @@ export async function pingServer() {
   const timer = ctrl ? setTimeout(() => ctrl.abort(), PING_TIMEOUT_MS) : null;
   try {
     const response = await fetch(`${SERVER_URL}/health`, { cache: 'no-store', signal: ctrl?.signal });
-    return response.ok;
+    if (!response.ok) return { ok: false, db: null };
+    const body = await response.json().catch(() => ({}));
+    return { ok: true, db: typeof body.db === 'boolean' ? body.db : null };
   } catch {
-    return false;
+    return { ok: false, db: null };
   } finally {
     if (timer) clearTimeout(timer);
   }
 }
 
-export function watchServer(onWaking) {
+export function watchServer(onWaking, onDb) {
   let stopped = false;
   let timer = null;
   async function run() {
@@ -71,10 +73,11 @@ export function watchServer(onWaking) {
       return;
     }
     const slow = setTimeout(() => { if (!stopped) onWaking(true); }, SLOW_MS);
-    const ok = await pingServer();
+    const { ok, db } = await pingServer();
     clearTimeout(slow);
     if (stopped) return;
     onWaking(!ok);
+    if (ok && onDb) onDb(db);
     timer = setTimeout(run, ok ? KEEP_ALIVE_MS : RETRY_MS);
   }
   run();
