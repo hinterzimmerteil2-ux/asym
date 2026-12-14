@@ -1,6 +1,7 @@
 'use client';
 
 import StaticMerge from './StaticMerge';
+import { boxGeo, planeGeo, cylGeo, coneGeo, stdMat, basicMat } from '../lib/shared3d';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { translate, detectLang } from '../lib/i18n';
 import { CanvasTexture, SRGBColorSpace } from 'three';
@@ -71,18 +72,15 @@ function Sign({ idx, u, y }) {
   const map = useMemo(() => signTexture(label, bg, family, ready), [label, bg, family, ready]);
   return (
     <group position={[u, y, 0.08]}>
-      <mesh><boxGeometry args={[2.5, 0.84, 0.05]} /><meshStandardMaterial color="#14191a" /></mesh>
-      <mesh position={[0, 0, 0.03]}><planeGeometry args={[2.4, 0.75]} /><meshBasicMaterial map={map} color={map ? '#ffffff' : bg} /></mesh>
+      <mesh geometry={boxGeo(2.5, 0.84, 0.05)} material={stdMat('#14191a')} />
+      <mesh position={[0, 0, 0.03]} geometry={planeGeo(2.4, 0.75)}><meshBasicMaterial map={map} color={map ? '#ffffff' : bg} /></mesh>
     </group>
   );
 }
 
 function Box({ p, s, c, r = 0.85, m }) {
   return (
-    <mesh position={p}>
-      <boxGeometry args={s} />
-      {m || <meshStandardMaterial color={c} roughness={r} />}
-    </mesh>
+    <mesh position={p} geometry={boxGeo(s[0], s[1], s[2])} material={m || stdMat(c, r)} />
   );
 }
 
@@ -95,7 +93,7 @@ function Furniture({ kind, x, detail }) {
         {detail && <Box p={[-1.0, 0.85, 0]} s={[0.08, 0.7, 0.9]} c="#3b3f43" />}
         {detail && <Box p={[0.3, 0.85, 0.44]} s={[1.4, 0.05, 0.04]} c="#8a9590" />}
         {detail && <Box p={[0.3, 0.3, 0.42]} s={[1.9, 0.3, 0.04]} c="#2b2e30" />}
-        {detail && <mesh position={[1.3, 0.9, 0.2]}><cylinderGeometry args={[0.025, 0.025, 1.8, 5]} /><meshStandardMaterial color="#8a9590" /></mesh>}
+        {detail && <mesh position={[1.3, 0.9, 0.2]} geometry={cylGeo(0.025, 0.025, 1.8, 5)} material={stdMat('#8a9590')} />}
         {detail && <Box p={[1.3, 1.7, 0.2]} s={[0.14, 0.22, 0.04]} c="#abb8c2" />}
       </group>
     );
@@ -193,11 +191,11 @@ const FURN = ['bed', 'lockers', 'desk', 'shelf', 'bench', 'sink', 'wheelchair', 
 function Window({ w }) {
   return (
     <group position={[w.u, w.y, 0]}>
-      <mesh><boxGeometry args={[1.9, 1.7, 0.14]} /><meshStandardMaterial color={TRIM} roughness={0.9} /></mesh>
-      <mesh position={[0, 0, 0.08]}><planeGeometry args={[1.6, 1.4]} /><meshBasicMaterial color={w.lit ? '#d9d2a4' : '#101a20'} transparent opacity={w.broken ? 0.55 : 0.92} /></mesh>
-      <mesh position={[0, 0, 0.1]}><boxGeometry args={[0.07, 1.4, 0.05]} /><meshStandardMaterial color={TRIM} /></mesh>
-      {w.broken && <mesh position={[0.3, 0.15, 0.11]} rotation={[0, 0, 0.4]}><coneGeometry args={[0.4, 0.8, 3]} /><meshBasicMaterial color="#05080a" /></mesh>}
-      <mesh position={[0, -0.95, 0.14]}><boxGeometry args={[2.1, 0.1, 0.3]} /><meshStandardMaterial color="#2c3034" /></mesh>
+      <mesh geometry={boxGeo(1.9, 1.7, 0.14)} material={stdMat(TRIM, 0.9)} />
+      <mesh position={[0, 0, 0.08]} geometry={planeGeo(1.6, 1.4)} material={basicMat(w.lit ? '#d9d2a4' : '#101a20', w.broken ? 0.55 : 0.92, true)} />
+      <mesh position={[0, 0, 0.1]} geometry={boxGeo(0.07, 1.4, 0.05)} material={stdMat(TRIM)} />
+      {w.broken && <mesh position={[0.3, 0.15, 0.11]} rotation={[0, 0, 0.4]} geometry={coneGeo(0.4, 0.8, 3)} material={basicMat('#05080a')} />}
+      <mesh position={[0, -0.95, 0.14]} geometry={boxGeo(2.1, 0.1, 0.3)} material={stdMat('#2c3034')} />
     </group>
   );
 }
@@ -246,23 +244,21 @@ function WallFace({ p, side, mats, seed, full, outer }) {
       {items.wins.map((w, i) => <Window key={i} w={w} />)}
       {items.pil.map((u, i) => (
         <group key={i} position={[u, 0, 0.17]}>
-          <mesh position={[0, p.h / 2, 0]}><boxGeometry args={[0.55, p.h, 0.35]} /><meshStandardMaterial color="#6e7770" roughness={0.95} /></mesh>
-          <mesh position={[0, 0.25, 0.02]}><boxGeometry args={[0.8, 0.5, 0.45]} /><meshStandardMaterial color="#2b2e30" /></mesh>
-          <mesh position={[0, p.h - 0.25, 0.02]}><boxGeometry args={[0.8, 0.5, 0.45]} /><meshStandardMaterial color="#2b2e30" /></mesh>
+          <mesh position={[0, p.h / 2, 0]} geometry={boxGeo(0.55, p.h, 0.35)} material={stdMat('#6e7770', 0.95)} />
+          <mesh position={[0, 0.25, 0.02]} geometry={boxGeo(0.8, 0.5, 0.45)} material={stdMat('#2b2e30')} />
+          <mesh position={[0, p.h - 0.25, 0.02]} geometry={boxGeo(0.8, 0.5, 0.45)} material={stdMat('#2b2e30')} />
         </group>
       ))}
       {items.lamps.map((l, i) => (
-        <mesh key={`l${i}`} position={[l.u, Math.min(5.2, p.h - 1.5), 0.16]} material={l.m < 0.2 ? mats.dead : l.m < 0.5 ? mats.flicker : mats.steady}>
-          <boxGeometry args={[0.28, 0.9, 0.16]} />
-        </mesh>
+        <mesh key={`l${i}`} position={[l.u, Math.min(5.2, p.h - 1.5), 0.16]} geometry={boxGeo(0.28, 0.9, 0.16)} material={l.m < 0.2 ? mats.dead : l.m < 0.5 ? mats.flicker : mats.steady} />
       ))}
       {items.furn.map((f, i) => <Furniture key={`f${i}`} kind={f.kind} x={f.x} detail={full} />)}
       {items.signs.map((sg, i) => <Sign key={`s${i}`} idx={sg.i} u={sg.u} y={sg.y} />)}
       {p.h > 7 && [3.2, 6.2].map((y) => (
-        <mesh key={`b${y}`} position={[0, y, 0.05]}><boxGeometry args={[len, exterior ? 0.35 : 0.16, 0.1]} /><meshStandardMaterial color="#1c1f21" /></mesh>
+        <mesh key={`b${y}`} position={[0, y, 0.05]} geometry={boxGeo(len, exterior ? 0.35 : 0.16, 0.1)} material={stdMat('#1c1f21')} />
       ))}
-      {!exterior && <mesh position={[0, 0.6, 0.06]}><boxGeometry args={[len, 0.14, 0.12]} /><meshStandardMaterial color="#1c1f21" /></mesh>}
-      <mesh position={[0, p.h - 0.2, 0.2]}><boxGeometry args={[len + 0.2, 0.4, 0.45]} /><meshStandardMaterial color="#232629" roughness={0.9} /></mesh>
+      {!exterior && <mesh position={[0, 0.6, 0.06]} geometry={boxGeo(len, 0.14, 0.12)} material={stdMat('#1c1f21')} />}
+      <mesh position={[0, p.h - 0.2, 0.2]} geometry={boxGeo(len + 0.2, 0.4, 0.45)} material={stdMat('#232629', 0.9)} />
     </group>
   );
 }
@@ -290,7 +286,7 @@ function Tiers({ platforms, full }) {
         const faceX = p.x - sx * p.hx - sx * 0.04;
         const inset = 0.35;
         const line = (pos, size) => (
-          <mesh position={pos} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={size} /><meshBasicMaterial color="#b8a23a" transparent opacity={0.8} depthWrite={false} /></mesh>
+          <mesh position={pos} rotation={[-Math.PI / 2, 0, 0]} geometry={planeGeo(size[0], size[1])} material={basicMat('#b8a23a', 0.8, true, false)} />
         );
         return (
           <group key={p.id}>
@@ -304,10 +300,7 @@ function Tiers({ platforms, full }) {
               </group>
             )}
             {full && (
-              <mesh position={[p.x, top - 0.05, p.z]}>
-                <boxGeometry args={[p.hx * 2 + 0.25, 0.14, p.hz * 2 + 0.25]} />
-                <meshStandardMaterial color="#1d2124" roughness={0.9} />
-              </mesh>
+              <mesh position={[p.x, top - 0.05, p.z]} geometry={boxGeo(p.hx * 2 + 0.25, 0.14, p.hz * 2 + 0.25)} material={stdMat('#1d2124', 0.9)} />
             )}
           </group>
         );

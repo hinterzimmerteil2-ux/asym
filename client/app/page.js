@@ -454,6 +454,28 @@ export default function LobbyPage() {
   const [skillCooldowns, setSkillCooldowns] = useState({});
   const [skillCooldownNow, setSkillCooldownNow] = useState(() => Date.now());
   const [flojera, setFlojera] = useState(null);
+  const flojeraLatestRef = useRef(null);
+  const flojeraAtRef = useRef(0);
+  const flojeraTimerRef = useRef(null);
+  const pushFlojera = (next) => {
+    flojeraLatestRef.current = next;
+    const now = performance.now();
+    const wait = 100 - (now - flojeraAtRef.current);
+    if (!next || wait <= 0) {
+      clearTimeout(flojeraTimerRef.current);
+      flojeraTimerRef.current = null;
+      flojeraAtRef.current = now;
+      setFlojera(next);
+      return;
+    }
+    if (!flojeraTimerRef.current) {
+      flojeraTimerRef.current = setTimeout(() => {
+        flojeraTimerRef.current = null;
+        flojeraAtRef.current = performance.now();
+        setFlojera(flojeraLatestRef.current);
+      }, wait);
+    }
+  };
   const [hand, setHand] = useState([]);
   const [cardCooldowns, setCardCooldowns] = useState({});
   const [cardCooldownNow, setCardCooldownNow] = useState(() => Date.now());
@@ -608,7 +630,7 @@ export default function LobbyPage() {
             towersRef.current = payload.towers || [];
             setTowers((prev) => (sameValue(prev, payload.towers || []) ? prev : payload.towers || []));
             setCuratorHp((prev) => (sameValue(prev, payload.curator || null) ? prev : payload.curator || null));
-            setSpawnMs(payload.spawnMs || 0);
+            setSpawnMs(Math.ceil((payload.spawnMs || 0) / 1000) * 1000);
             setPlankHp((prev) => (sameValue(prev, payload.plankHp || {}) ? prev : payload.plankHp || {}));
             setBlockHp((prev) => (sameValue(prev, payload.blockHp || {}) ? prev : payload.blockHp || {}));
             setBlockBroken((prev) => (sameValue(prev, payload.blockBroken || {}) ? prev : payload.blockBroken || {}));
@@ -632,12 +654,12 @@ export default function LobbyPage() {
             channelRef.current = payload.flojera?.[myPlayerIdRef.current]?.channel ? { ...payload.flojera[myPlayerIdRef.current].channel, at: performance.now() } : null;
             sdRef.current = payload.flojera?.[myPlayerIdRef.current]?.sdGame ? { ...payload.flojera[myPlayerIdRef.current].sdGame, at: performance.now() } : null;
             setPatients(payload.patients || {});
-            setTimeRemainingMs(payload.timeRemainingMs ?? null);
+            setTimeRemainingMs(payload.timeRemainingMs == null ? null : Math.ceil(payload.timeRemainingMs / 1000) * 1000);
             trackClock(payload.timeRemainingMs, payload.timeFrozen);
             setTimeFrozen(Boolean(payload.timeFrozen));
             setTimeScale(payload.timeScale || 1);
             if (payload.flojera && myPlayerIdRef.current) {
-              setFlojera(payload.flojera[myPlayerIdRef.current] || null);
+              pushFlojera(payload.flojera[myPlayerIdRef.current] || null);
               const mine = payload.flojera[myPlayerIdRef.current];
               if (mine?.cooldowns && (mine.statuses?.some((s) => s.id === 'pereza') || (payload.timeScale || 1) !== 1 || (payload.cdMult || 1) !== 1 || cdRateRef.current !== 1)) {
                 const near = (a, b) => {
@@ -802,7 +824,7 @@ export default function LobbyPage() {
               setTimeRemainingMs(null);
               setLastActionFeedback(null);
               setSkillCooldowns({});
-              setFlojera(null);
+              pushFlojera(null);
               setHand([]);
               setCardCooldowns({});
               setDraftEndsAt(0);

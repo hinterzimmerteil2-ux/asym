@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -18,7 +18,7 @@ function prepare(geo, matrix) {
   return g;
 }
 
-export default function StaticMerge({ children, enabled = true }) {
+function StaticMerge({ children, enabled = true }) {
   const ref = useRef();
   useEffect(() => {
     const root = ref.current;
@@ -75,3 +75,5 @@ export default function StaticMerge({ children, enabled = true }) {
   }, [enabled]);
   return <group ref={ref}>{children}</group>;
 }
+
+export default memo(StaticMerge, (a, b) => a.enabled === b.enabled);
