@@ -6,7 +6,8 @@ import { Canvas, useFrame, useThree, extend } from '@react-three/fiber';
 import { Raycaster, Shape, Path, ShapeGeometry, BoxGeometry, BufferGeometry, Float32BufferAttribute, EdgesGeometry, Box3, MeshLambertMaterial, MeshStandardMaterial, Vector3, Matrix4, Quaternion, Euler, TextureLoader, DoubleSide, SRGBColorSpace, Color } from 'three';
 import { itemOf } from '../lib/cosmetics';
 import { MC_AIM, FACING, LOBBY_THEME_LIST, lobbyThemeStore } from '../lib/sceneApi';
-import { getTexture, setTextureQuality } from '../lib/textures';
+import { sharedTexture, setTextureQuality } from '../lib/textures';
+import { setLite, texBox, texPlane } from '../lib/shared3d';
 import { matches } from '../lib/keybinds';
 import { createModeKey } from '../lib/modeKey';
 import HospitalDecor from './HospitalDecor';
@@ -357,8 +358,9 @@ function RagdollR6({ entityState, color }) {
 export function CosmeticPieces({ slot, cosmetics }) {
   const item = itemOf(slot, cosmetics);
   if (!item) return null;
+  const sel = cosmetics[slot];
   return (
-    <>
+    <StaticMerge key={`${sel.id}|${sel.color}`} local>
       {item.def.pieces.map((piece, i) => {
         const col = piece.c === 'main' ? item.color : piece.c;
         const args = piece.t === 'box' ? piece.s : piece.t === 'cyl' ? [piece.s[0], piece.s[1], piece.s[2], 14] : [piece.s[0], piece.s[1], 10];
@@ -369,7 +371,7 @@ export function CosmeticPieces({ slot, cosmetics }) {
           </mesh>
         );
       })}
-    </>
+    </StaticMerge>
   );
 }
 
@@ -382,6 +384,7 @@ function HerbBundle() {
   const greens = ['#4fa86a', '#6fd58c', '#3f8f5a', '#86e0a0'];
   return (
     <group ref={ref} position={[0.07, -0.72, 0.26]} scale={0.8}>
+      <StaticMerge local>
       {stems.map(([x, tilt, z], i) => (
         <group key={i} position={[x * 0.4, 0.2, z * 0.4]} rotation={[z * 0.9, 0, -tilt * 0.22]}>
           <mesh position={[0, 0.4, 0]}><cylinderGeometry args={[0.014, 0.02, 0.8, 5]} /><meshStandardMaterial color="#7a8f3a" roughness={0.9} /></mesh>
@@ -392,6 +395,7 @@ function HerbBundle() {
       <mesh position={[0, 0.34, 0]}><torusGeometry args={[0.07, 0.014, 6, 12]} /><meshStandardMaterial color="#e8d9a8" roughness={0.9} /></mesh>
       <mesh position={[0.08, 1.12, 0.04]}><sphereGeometry args={[0.055, 7, 6]} /><meshStandardMaterial color="#f2d154" roughness={0.6} /></mesh>
       <mesh position={[-0.06, 1.05, -0.05]}><sphereGeometry args={[0.045, 7, 6]} /><meshStandardMaterial color="#e0555f" roughness={0.6} /></mesh>
+      </StaticMerge>
     </group>
   );
 }
@@ -403,6 +407,7 @@ function NightSyringe() {
   });
   return (
     <group ref={ref} position={[0, -0.72, 0.3]} rotation={[-1.2, 0, 0]} scale={1.5}>
+      <StaticMerge local>
       <mesh position={[0, 0.4, 0]}><cylinderGeometry args={[0.075, 0.075, 0.56, 12]} /><meshStandardMaterial color="#e9f4f2" roughness={0.2} transparent opacity={0.75} /></mesh>
       <mesh position={[0, 0.36, 0]}><cylinderGeometry args={[0.058, 0.058, 0.4, 10]} /><meshStandardMaterial color="#54e0c0" emissive="#1f9e86" emissiveIntensity={0.5} roughness={0.3} /></mesh>
       <mesh position={[0, 0.7, 0]}><boxGeometry args={[0.24, 0.02, 0.07]} /><meshStandardMaterial color="#dfe6e8" roughness={0.5} /></mesh>
@@ -410,6 +415,7 @@ function NightSyringe() {
       <mesh position={[0, 0.99, 0]}><cylinderGeometry args={[0.075, 0.075, 0.025, 12]} /><meshStandardMaterial color="#2aa79b" roughness={0.5} /></mesh>
       <mesh position={[0, 0.08, 0]}><cylinderGeometry args={[0.03, 0.05, 0.1, 8]} /><meshStandardMaterial color="#2aa79b" roughness={0.5} /></mesh>
       <mesh position={[0, -0.14, 0]}><cylinderGeometry args={[0.009, 0.009, 0.34, 6]} /><meshStandardMaterial color="#b9c0c8" metalness={0.8} roughness={0.25} /></mesh>
+      </StaticMerge>
     </group>
   );
 }
@@ -421,37 +427,37 @@ function CuratorWeapon({ charId }) {
 function CuratorHeadgear({ charId }) {
   if (charId === 'tecnica_rosalia') {
     return (
-      <group>
+      <StaticMerge key="r" local>
         <mesh position={[0, 0.25, -0.02]}><cylinderGeometry args={[0.215, 0.215, 0.1, 14]} /><meshStandardMaterial color="#f4f6f6" roughness={0.7} /></mesh>
         <mesh position={[0, 0.215, -0.02]}><cylinderGeometry args={[0.222, 0.222, 0.022, 14]} /><meshStandardMaterial color="#2aa79b" roughness={0.6} /></mesh>
         <mesh position={[0, 0.315, -0.02]}><sphereGeometry args={[0.11, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#f4f6f6" roughness={0.7} /></mesh>
-      </group>
+      </StaticMerge>
     );
   }
   return (
-    <group>
+    <StaticMerge key="h" local>
       <mesh position={[0, 0.22, 0]}><cylinderGeometry args={[0.36, 0.36, 0.025, 16]} /><meshStandardMaterial color="#d9b86b" roughness={0.95} /></mesh>
       <mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.17, 0.19, 0.16, 12]} /><meshStandardMaterial color="#cfa955" roughness={0.95} /></mesh>
       <mesh position={[0, 0.26, 0]}><cylinderGeometry args={[0.195, 0.195, 0.04, 12]} /><meshStandardMaterial color="#b2412f" roughness={0.8} /></mesh>
-    </group>
+    </StaticMerge>
   );
 }
 
 function CuratorOutfit({ charId }) {
   if (charId === 'tecnica_rosalia') {
     return (
-      <group>
+      <StaticMerge key="r" local>
         <mesh position={[0, 1.04, 0]}><boxGeometry args={[0.44, 0.62, 0.34]} /><meshStandardMaterial color="#f0f3f4" roughness={0.75} /></mesh>
         <mesh position={[0, 1.04, 0.172]}><boxGeometry args={[0.04, 0.62, 0.006]} /><meshStandardMaterial color="#2aa79b" roughness={0.6} /></mesh>
         <mesh position={[-0.12, 0.95, 0.172]}><boxGeometry args={[0.11, 0.1, 0.006]} /><meshStandardMaterial color="#d6dcde" roughness={0.7} /></mesh>
-      </group>
+      </StaticMerge>
     );
   }
   return (
-    <group>
+    <StaticMerge key="h" local>
       <mesh position={[-0.12, 1.16, 0]}><boxGeometry args={[0.17, 0.5, 0.33]} /><meshStandardMaterial color="#7a3a2a" roughness={0.9} /></mesh>
       <mesh position={[0.12, 1.16, 0]}><boxGeometry args={[0.17, 0.5, 0.33]} /><meshStandardMaterial color="#7a3a2a" roughness={0.9} /></mesh>
-    </group>
+    </StaticMerge>
   );
 }
 
@@ -2821,32 +2827,30 @@ function LobbyDecor({ walls, lightCount = 5, lights = true }) {
 function PitMesh({ p, pits }) {
   const joined = (s) => (pits || []).some((q) => q !== p && Math.abs(q.z - p.z) < 0.01 && Math.abs((q.x + (q.hx * (q.x < p.x ? 1 : -1))) - (p.x + s * p.hx)) < 0.01);
   const len = p.hx * 2;
-  const wall = useMemo(() => getTexture('concrete', Math.max(1, Math.round(len / 3)), Math.max(1, Math.round(p.h / 3))), [len, p.h]);
-  const floor = useMemo(() => getTexture('tile', Math.max(1, Math.round(len / 4)), Math.max(1, Math.round(p.hz * 2 / 4))), [len, p.hz]);
+  const wall = sharedTexture('concrete');
+  const floor = sharedTexture('tile');
+  const wrep = [Math.max(1, Math.round(len / 3)), Math.max(1, Math.round(p.h / 3))];
+  const frep = [Math.max(1, Math.round(len / 4)), Math.max(1, Math.round(p.hz * 2 / 4))];
   const mat = <meshStandardMaterial map={wall} roughness={0.9} side={DoubleSide} />;
   const angle = p.ramp ? Math.atan2(p.h, len) * (p.ramp === '+x' ? 1 : -1) : 0;
   return (
     <group position={[p.x, 0, p.z]}>
       {p.ramp ? (
-        <mesh position={[0, -p.h / 2, 0]} rotation={[0, 0, angle]}>
-          <boxGeometry args={[Math.hypot(len, p.h), 0.1, p.hz * 2]} />
+        <mesh position={[0, -p.h / 2, 0]} rotation={[0, 0, angle]} geometry={texBox(floor, Math.hypot(len, p.h), 0.1, p.hz * 2, frep)}>
           <meshStandardMaterial map={floor} roughness={0.8} />
         </mesh>
       ) : (
-        <mesh position={[0, -p.h, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[len, p.hz * 2]} />
+        <mesh position={[0, -p.h, 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={texPlane(floor, len, p.hz * 2, frep)}>
           <meshStandardMaterial map={floor} roughness={0.8} />
         </mesh>
       )}
       {[-1, 1].map((s) => (
-        <mesh key={s} position={[0, -p.h / 2, s * p.hz]}>
-          <planeGeometry args={[len, p.h]} />
+        <mesh key={s} position={[0, -p.h / 2, s * p.hz]} geometry={texPlane(wall, len, p.h, wrep)}>
           {mat}
         </mesh>
       ))}
       {!p.ramp && [-1, 1].filter((s) => !joined(s)).map((s) => (
-        <mesh key={`e${s}`} position={[s * p.hx, -p.h / 2, 0]} rotation={[0, Math.PI / 2, 0]}>
-          <planeGeometry args={[p.hz * 2, p.h]} />
+        <mesh key={`e${s}`} position={[s * p.hx, -p.h / 2, 0]} rotation={[0, Math.PI / 2, 0]} geometry={texPlane(wall, p.hz * 2, p.h, wrep)}>
           {mat}
         </mesh>
       ))}
@@ -2889,7 +2893,7 @@ function FloorGuides({ halfSize, pits }) {
 }
 
 function Ground({ halfSize, themed, pits, lobby, lobbyFloor }) {
-  const tex = useMemo(() => (themed || lobby ? getTexture('tile', 0.25, 0.25) : null), [themed, lobby]);
+  const tex = themed || lobby ? sharedTexture('tile') : null;
   const groundGeo = useMemo(() => {
     const s = new Shape();
     s.moveTo(-halfSize, -halfSize); s.lineTo(halfSize, -halfSize); s.lineTo(halfSize, halfSize); s.lineTo(-halfSize, halfSize); s.closePath();
@@ -2898,8 +2902,13 @@ function Ground({ halfSize, themed, pits, lobby, lobbyFloor }) {
       h.moveTo(p.x - p.hx, -(p.z - p.hz)); h.lineTo(p.x + p.hx, -(p.z - p.hz)); h.lineTo(p.x + p.hx, -(p.z + p.hz)); h.lineTo(p.x - p.hx, -(p.z + p.hz)); h.closePath();
       s.holes.push(h);
     }
-    return new ShapeGeometry(s);
-  }, [halfSize, pits]);
+    const geo = new ShapeGeometry(s);
+    if (tex) {
+      const uv = geo.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.25, uv.getY(i) * 0.25);
+    }
+    return geo;
+  }, [halfSize, pits, tex]);
   const floorColor = themed ? COLOR_FLOOR_MATCH : '#1b1d29';
   const gridColorMajor = themed ? '#c9c5b8' : '#3a3d52';
   const gridColorMinor = themed ? '#d8d4c8' : '#2a2d3d';
@@ -2928,6 +2937,8 @@ function Ground({ halfSize, themed, pits, lobby, lobbyFloor }) {
 const SD_COLORS = { rhythm: '#ffd166', needle: '#54d1f2', mash: '#e07cf2', meter: '#7dff8a', lock: '#c8a2ff', keys: '#ff9a5a', pulso: '#ff6b81', termometro: '#6be3a0', pelota: '#ff9ecb', ampolla: '#ffb347', xilofono: '#6bb6ff', tambores: '#ffd166', boton: '#ff4d4d', manometro: '#a0e0ff', turbina: '#b0ffe0' };
 const SD_TIER = { meter: '#7dff8a', rhythm: '#f2d154', needle: '#f2d154', mash: '#f2d154', lock: '#ff4a4a', keys: '#ff4a4a', pulso: '#7dff8a', termometro: '#7dff8a', pelota: '#7dff8a', ampolla: '#f2d154', xilofono: '#f2d154', tambores: '#f2d154', boton: '#f2d154', manometro: '#f2d154', turbina: '#f2d154' };
 
+const SD_KEEP = { keep: true };
+
 function SdModel({ kind, active }) {
   const spin = useRef();
   const mover = useRef();
@@ -2951,7 +2962,7 @@ function SdModel({ kind, active }) {
       <group>
         <mesh position={[0, 0.2, 0]}><boxGeometry args={[0.9, 0.4, 0.6]} /><meshStandardMaterial color="#2a2d3a" roughness={0.6} /></mesh>
         <mesh position={[0, 0.55, -0.05]} rotation={[-0.4, 0, 0]}><boxGeometry args={[0.8, 0.5, 0.05]} /><meshStandardMaterial color="#0e1218" emissive={c} emissiveIntensity={glow * 0.4} /></mesh>
-        <group ref={mover} position={[0, 0.58, 0.02]}><mesh position={[-0.06, 0, 0]}><sphereGeometry args={[0.1, 10, 10]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow + 0.4} /></mesh><mesh position={[0.06, 0, 0]}><sphereGeometry args={[0.1, 10, 10]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow + 0.4} /></mesh></group>
+        <group ref={mover} userData={SD_KEEP} position={[0, 0.58, 0.02]}><mesh position={[-0.06, 0, 0]}><sphereGeometry args={[0.1, 10, 10]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow + 0.4} /></mesh><mesh position={[0.06, 0, 0]}><sphereGeometry args={[0.1, 10, 10]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow + 0.4} /></mesh></group>
       </group>
     );
   }
@@ -2969,13 +2980,13 @@ function SdModel({ kind, active }) {
     return (
       <group>
         <mesh position={[0, 0.12, 0]}><cylinderGeometry args={[0.38, 0.45, 0.24, 16]} /><meshStandardMaterial color="#3d3f55" /></mesh>
-        <mesh ref={mover} position={[0, 0.5, 0]}><sphereGeometry args={[0.3, 16, 14]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow * 0.6} roughness={0.9} /></mesh>
+        <mesh ref={mover} userData={SD_KEEP} position={[0, 0.5, 0]}><sphereGeometry args={[0.3, 16, 14]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow * 0.6} roughness={0.9} /></mesh>
       </group>
     );
   }
   if (kind === 'ampolla') {
     return (
-      <group ref={spin} position={[0, 0.5, 0]}>
+      <group ref={spin} userData={SD_KEEP} position={[0, 0.5, 0]}>
         <mesh><coneGeometry args={[0.3, 0.8, 14]} /><meshStandardMaterial color="#e9f4ff" transparent opacity={0.65} roughness={0.15} /></mesh>
         <mesh position={[0, -0.15, 0]}><coneGeometry args={[0.22, 0.45, 14]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow} /></mesh>
         <mesh position={[0, 0.5, 0]}><cylinderGeometry args={[0.09, 0.09, 0.22, 10]} /><meshStandardMaterial color="#b9b4cc" metalness={0.7} /></mesh>
@@ -2995,7 +3006,7 @@ function SdModel({ kind, active }) {
     return (
       <group>
         <group position={[-0.28, 0, 0]} scale={0.8}><mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.32, 0.32, 0.5, 16]} /><meshStandardMaterial color={c} roughness={0.55} /></mesh><mesh position={[0, 0.56, 0]}><cylinderGeometry args={[0.33, 0.33, 0.04, 16]} /><meshStandardMaterial color="#f4ecd8" /></mesh></group>
-        <group ref={mover} position={[0.3, 0, 0]} scale={0.65}><mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.32, 0.32, 0.5, 16]} /><meshStandardMaterial color="#e0555f" roughness={0.55} /></mesh><mesh position={[0, 0.56, 0]}><cylinderGeometry args={[0.33, 0.33, 0.04, 16]} /><meshStandardMaterial color="#f4ecd8" /></mesh></group>
+        <group ref={mover} userData={SD_KEEP} position={[0.3, 0, 0]} scale={0.65}><mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.32, 0.32, 0.5, 16]} /><meshStandardMaterial color="#e0555f" roughness={0.55} /></mesh><mesh position={[0, 0.56, 0]}><cylinderGeometry args={[0.33, 0.33, 0.04, 16]} /><meshStandardMaterial color="#f4ecd8" /></mesh></group>
       </group>
     );
   }
@@ -3003,7 +3014,7 @@ function SdModel({ kind, active }) {
     return (
       <group>
         <mesh position={[0, 0.35, 0]}><cylinderGeometry args={[0.22, 0.4, 0.7, 12]} /><meshStandardMaterial color="#3d3f55" /></mesh>
-        <mesh ref={mover} position={[0, 0.42, 0]}><sphereGeometry args={[0.4, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow + 0.2} /></mesh>
+        <mesh ref={mover} userData={SD_KEEP} position={[0, 0.42, 0]}><sphereGeometry args={[0.4, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow + 0.2} /></mesh>
         <mesh position={[0, 0.72, 0]}><torusGeometry args={[0.42, 0.05, 8, 20]} /><meshStandardMaterial color="#f2d154" emissive="#f2d154" emissiveIntensity={0.4} /></mesh>
       </group>
     );
@@ -3014,7 +3025,7 @@ function SdModel({ kind, active }) {
         <mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.1, 0.16, 0.6, 10]} /><meshStandardMaterial color="#3d3f55" /></mesh>
         <mesh position={[0, 0.8, 0]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.46, 0.46, 0.12, 24]} /><meshStandardMaterial color="#e8ecf2" metalness={0.3} /></mesh>
         <mesh position={[0, 0.8, 0.07]}><torusGeometry args={[0.4, 0.025, 6, 24, Math.PI]} /><meshStandardMaterial color="#e0555f" /></mesh>
-        <group position={[0, 0.8, 0.09]}><group ref={mover}><mesh position={[0, 0.2, 0]}><boxGeometry args={[0.03, 0.4, 0.02]} /><meshStandardMaterial color="#111" /></mesh></group></group>
+        <group position={[0, 0.8, 0.09]}><group ref={mover} userData={SD_KEEP}><mesh position={[0, 0.2, 0]}><boxGeometry args={[0.03, 0.4, 0.02]} /><meshStandardMaterial color="#111" /></mesh></group></group>
       </group>
     );
   }
@@ -3022,7 +3033,7 @@ function SdModel({ kind, active }) {
     return (
       <group>
         <mesh position={[0, 0.08, 0]}><cylinderGeometry args={[0.45, 0.5, 0.16, 8]} /><meshStandardMaterial color="#3d3f55" /></mesh>
-        <group ref={mover} position={[0, 0.55, 0]}>
+        <group ref={mover} userData={SD_KEEP} position={[0, 0.55, 0]}>
           {[0, 1, 2, 3].map((i) => <mesh key={i} rotation={[0, (i * Math.PI) / 2, 0.5]} position={[0.2 * Math.cos((i * Math.PI) / 2), 0, -0.2 * Math.sin((i * Math.PI) / 2)]}><boxGeometry args={[0.4, 0.04, 0.16]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow} /></mesh>)}
         </group>
       </group>
@@ -3035,7 +3046,7 @@ function SdModel({ kind, active }) {
         <mesh position={[0, 0.62, 0]}><boxGeometry args={[0.62, 0.46, 0.34]} /><meshStandardMaterial color="#8d86a8" metalness={0.8} roughness={0.3} /></mesh>
         <mesh position={[0, 0.98, 0]}><torusGeometry args={[0.2, 0.06, 8, 18, Math.PI]} /><meshStandardMaterial color="#b9b4cc" metalness={0.9} roughness={0.2} /></mesh>
         <mesh position={[0, 0.62, 0.18]}><boxGeometry args={[0.1, 0.18, 0.04]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow + 0.3} /></mesh>
-        <group ref={spin} position={[0, 0.18, 0]}>
+        <group ref={spin} userData={SD_KEEP} position={[0, 0.18, 0]}>
           {[0, 1, 2].map((i) => <mesh key={i} position={[0.42 * Math.cos(i * 2.09), 0.2, 0.42 * Math.sin(i * 2.09)]}><sphereGeometry args={[0.07, 8, 8]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow + 0.4} /></mesh>)}
         </group>
       </group>
@@ -3054,7 +3065,7 @@ function SdModel({ kind, active }) {
   }
   if (kind === 'needle') {
     return (
-      <group ref={spin} position={[0, 0.55, 0]} rotation={[0, 0, 0.35]}>
+      <group ref={spin} userData={SD_KEEP} position={[0, 0.55, 0]} rotation={[0, 0, 0.35]}>
         <mesh><cylinderGeometry args={[0.13, 0.13, 0.62, 14]} /><meshStandardMaterial color="#cfeaf5" transparent opacity={0.75} roughness={0.15} /></mesh>
         <mesh position={[0, -0.12, 0]}><cylinderGeometry args={[0.095, 0.095, 0.34, 12]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow} /></mesh>
         <mesh position={[0, 0.4, 0]}><cylinderGeometry args={[0.04, 0.04, 0.2, 8]} /><meshStandardMaterial color="#e8e8ee" /></mesh>
@@ -3069,7 +3080,7 @@ function SdModel({ kind, active }) {
       <group>
         <mesh position={[0, 0.16, 0]}><cylinderGeometry args={[0.5, 0.58, 0.32, 18]} /><meshStandardMaterial color="#3d3f55" roughness={0.5} /></mesh>
         <mesh position={[0, 0.34, 0]}><torusGeometry args={[0.38, 0.04, 8, 24]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow} /></mesh>
-        <mesh ref={mover} position={[0, 0.42, 0]}><sphereGeometry args={[0.34, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#e0555f" emissive="#e0555f" emissiveIntensity={glow} roughness={0.3} /></mesh>
+        <mesh ref={mover} userData={SD_KEEP} position={[0, 0.42, 0]}><sphereGeometry args={[0.34, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#e0555f" emissive="#e0555f" emissiveIntensity={glow} roughness={0.3} /></mesh>
       </group>
     );
   }
@@ -3081,7 +3092,7 @@ function SdModel({ kind, active }) {
         {[['#e0555f', 0.2], ['#f2d154', 0.45], ['#7dff8a', 0.65], ['#f2d154', 0.85], ['#e0555f', 1.1]].map(([col, y], i) => (
           <mesh key={i} position={[0, y, 0.16]}><boxGeometry args={[0.24, 0.2, 0.02]} /><meshStandardMaterial color={col} emissive={col} emissiveIntensity={0.4} /></mesh>
         ))}
-        <mesh ref={mover} position={[0, 0.6, 0.2]}><boxGeometry args={[0.5, 0.07, 0.1]} /><meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={glow} /></mesh>
+        <mesh ref={mover} userData={SD_KEEP} position={[0, 0.6, 0.2]}><boxGeometry args={[0.5, 0.07, 0.1]} /><meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={glow} /></mesh>
       </group>
     );
   }
@@ -3090,7 +3101,7 @@ function SdModel({ kind, active }) {
       <mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.42, 0.42, 0.5, 20]} /><meshStandardMaterial color={c} roughness={0.55} /></mesh>
       <mesh position={[0, 0.56, 0]}><cylinderGeometry args={[0.43, 0.43, 0.04, 20]} /><meshStandardMaterial color="#f4ecd8" roughness={0.8} /></mesh>
       <mesh position={[0, 0.58, 0]}><torusGeometry args={[0.42, 0.03, 8, 24]} /><meshStandardMaterial color="#e0555f" emissive="#e0555f" emissiveIntensity={glow} /></mesh>
-      <group ref={mover} position={[0, 0.9, 0]}>
+      <group ref={mover} userData={SD_KEEP} position={[0, 0.9, 0]}>
         <mesh position={[-0.2, 0, 0]} rotation={[0, 0, 0.9]}><cylinderGeometry args={[0.025, 0.025, 0.5, 6]} /><meshStandardMaterial color="#8b5a2b" /></mesh>
         <mesh position={[0.2, 0, 0]} rotation={[0, 0, -0.9]}><cylinderGeometry args={[0.025, 0.025, 0.5, 6]} /><meshStandardMaterial color="#8b5a2b" /></mesh>
       </group>
@@ -3121,14 +3132,16 @@ function SelfDamageObject({ position, near, active, kind }) {
 
   return (
     <group ref={groupRef} position={targetPos.current}>
-      <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.72, kind === 'lock' || kind === 'keys' ? 0.86 : 0.8, 32]} />
-        <meshBasicMaterial color={SD_TIER[kind] || '#f2d154'} transparent opacity={0.75} side={DoubleSide} />
-      </mesh>
-      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.7, 24]} />
-        <meshBasicMaterial color={SD_COLORS[kind] || '#ffd166'} transparent opacity={0.28} />
-      </mesh>
+      <StaticMerge key={kind} cell={Infinity}>
+        <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.72, kind === 'lock' || kind === 'keys' ? 0.86 : 0.8, 32]} />
+          <meshBasicMaterial color={SD_TIER[kind] || '#f2d154'} transparent opacity={0.75} side={DoubleSide} />
+        </mesh>
+        <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.7, 24]} />
+          <meshBasicMaterial color={SD_COLORS[kind] || '#ffd166'} transparent opacity={0.28} />
+        </mesh>
+      </StaticMerge>
       {(near || active) && (
         <mesh ref={ringRef} position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.9, 1.1, 32]} />
@@ -3136,7 +3149,9 @@ function SelfDamageObject({ position, near, active, kind }) {
         </mesh>
       )}
       <group scale={active ? 1.2 : near ? 1.1 : 1}>
-        <SdModel kind={kind} active={active} />
+        <StaticMerge key={`${kind}${active ? 'a' : 'i'}`} cell={Infinity}>
+          <SdModel kind={kind} active={active} />
+        </StaticMerge>
       </group>
     </group>
   );
@@ -4542,7 +4557,7 @@ function ShakeGroup({ on, children }) {
   return <group ref={ref}>{children}</group>;
 }
 
-function StairMesh({ p, tops, tint }) {
+function StairMesh({ p, tex, rep, tint }) {
   const len = p.hx * 2;
   const n = Math.max(2, Math.round(p.h / 0.28));
   const sign = p.ramp === '+x' ? 1 : -1;
@@ -4555,9 +4570,8 @@ function StairMesh({ p, tops, tint }) {
   return (
     <group position={[p.x, p.y0 || 0, p.z]}>
       {steps.map((st, i) => (
-        <mesh key={i} position={[st.x, st.top - 0.2, 0]}>
-          <boxGeometry args={[len / n + 0.02, 0.4, p.hz * 2 - 0.5]} />
-          <meshStandardMaterial map={tops} color={tint} roughness={0.8} />
+        <mesh key={i} position={[st.x, st.top - 0.2, 0]} geometry={texBox(tex, len / n + 0.02, 0.4, p.hz * 2 - 0.5, rep)}>
+          <meshStandardMaterial map={tex} color={tint} roughness={0.8} />
         </mesh>
       ))}
       {[-1, 1].map((side) => (
@@ -4730,7 +4744,7 @@ function Platform({ p }) {
 }
 
 function PlatformInner({ p }) {
-  if (p.kind === 'gate' || p.kind === 'pgate') return <GateMesh p={p} />;
+  if (p.kind === 'gate' || p.kind === 'pgate') return <StaticMerge key={`${p.kind}${p.x},${p.z},${p.y0 || 0},${p.hx},${p.hz},${p.h}`}><GateMesh p={p} /></StaticMerge>;
   if (p.mc === 'telarana') return null;
   if (p.mc === 'andamio') return <Scaffold p={p} />;
   if (p.mc === 'slime') return <SlimeBlock p={p} />;
@@ -4750,17 +4764,17 @@ function PlatformInner({ p }) {
   const name = p.tex || (p.ramp ? 'ramp' : PLAT_TEX[p.kind] || 'concrete');
   const y0 = p.y0 || 0;
   const len = p.hx * 2;
-  const tops = useMemo(() => getTexture(name, Math.max(1, Math.round(len / 3)), Math.max(1, Math.round(p.hz * 2 / 3))), [name, len, p.hz]);
-  const sides = useMemo(() => getTexture(name, Math.max(1, Math.round(Math.max(len, p.hz * 2) / 3)), Math.max(1, Math.round(p.h / 3))), [name, len, p.hz, p.h]);
-  let tint = p.tint || (tops ? '#ffffff' : p.ramp ? '#9a8f3a' : '#76817b');
+  const tex = sharedTexture(name);
+  const topRep = [Math.max(1, Math.round(len / 3)), Math.max(1, Math.round(p.hz * 2 / 3))];
+  const sideRep = [Math.max(1, Math.round(Math.max(len, p.hz * 2) / 3)), Math.max(1, Math.round(p.h / 3))];
+  let tint = p.tint || (tex ? '#ffffff' : p.ramp ? '#9a8f3a' : '#76817b');
   if (p.hp > 0) tint = p.dmg > 0 ? new Color(p.tint || '#d9a679').lerp(new Color('#3a2a1c'), Math.min(0.85, p.dmg)).getStyle() : p.tint || '#d9a679';
   if (p.slab) {
     const legs = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
     return (
       <group position={[p.x, y0, p.z]}>
-        <mesh position={[0, p.h - p.slab / 2, 0]}>
-          <boxGeometry args={[len, p.slab, p.hz * 2]} />
-          <meshStandardMaterial map={sides} color={tint} roughness={0.6} />
+        <mesh position={[0, p.h - p.slab / 2, 0]} geometry={texBox(tex, len, p.slab, p.hz * 2, sideRep)}>
+          <meshStandardMaterial map={tex} color={tint} roughness={0.6} />
         </mesh>
         <mesh position={[0, p.h + 0.15, 0]}>
           <boxGeometry args={[len + 0.1, 0.3, p.hz * 2 + 0.1]} />
@@ -4777,19 +4791,17 @@ function PlatformInner({ p }) {
   }
   if (!p.ramp) {
     return (
-      <mesh position={[p.x, y0 + p.h / 2, p.z]}>
-        <boxGeometry args={[len, p.h, p.hz * 2]} />
-        <meshStandardMaterial map={sides} color={tint} roughness={0.85} />
+      <mesh position={[p.x, y0 + p.h / 2, p.z]} geometry={texBox(tex, len, p.h, p.hz * 2, sideRep)}>
+        <meshStandardMaterial map={tex} color={tint} roughness={0.85} />
       </mesh>
     );
   }
-  if (p.stairs) return <StairMesh p={p} tops={tops} tint={tint} />;
+  if (p.stairs) return <StairMesh p={p} tex={tex} rep={topRep} tint={tint} />;
   const angle = Math.atan2(p.h, len) * (p.ramp === '+x' ? 1 : -1);
   return (
     <group position={[p.x, y0 + p.h / 2, p.z]} rotation={[0, 0, angle]}>
-      <mesh position={[0, -0.2, 0]}>
-        <boxGeometry args={[Math.hypot(len, p.h), 0.4, p.hz * 2]} />
-        <meshStandardMaterial map={tops} color={tint} roughness={0.8} />
+      <mesh position={[0, -0.2, 0]} geometry={texBox(tex, Math.hypot(len, p.h), 0.4, p.hz * 2, topRep)}>
+        <meshStandardMaterial map={tex} color={tint} roughness={0.8} />
       </mesh>
     </group>
   );
@@ -5007,13 +5019,13 @@ const PlatformLayer = memo(function PlatformLayer({ platforms, shakeIds, plankHp
     const shaken = new Set(shakeIds || []);
     const isLoose = (p) => p.tex || p.hp > 0 || p.blockMax > 0 || p.kind === 'gate' || p.kind === 'pgate' || shaken.has(p.id);
     const acc = {};
-    solid.filter((p) => !isLoose(p)).forEach((p) => { const k = `${Math.floor(p.x / 14)},${Math.floor(p.z / 14)}`; (acc[k] = acc[k] || []).push(p); });
+    solid.filter((p) => !isLoose(p)).forEach((p) => { const k = `${Math.floor(p.x / 64)},${Math.floor(p.z / 64)}`; (acc[k] = acc[k] || []).push(p); });
     return { zones: Object.entries(acc), loose: solid.filter(isLoose), shaken };
   }, [platforms, shakeIds]);
   return (
     <>
       {zones.zones.map(([ck, list]) => (
-        <StaticMerge key={`${ck}:${list.map((p) => p.id).join(',')}`} enabled={q < 4}>
+        <StaticMerge key={`${ck}:${list.map((p) => p.id).join(',')}`} enabled={q < 4} cell={Infinity}>
           {list.map((p) => <MPlatform key={p.id} p={p} />)}
         </StaticMerge>
       ))}
@@ -5042,6 +5054,7 @@ function FrameCap({ fps }) {
 
 function LiteGate({ on, poly }) {
   setPolyScale(poly);
+  setLite(on);
   installLowPoly();
   extend({ MeshStandardMaterial: on ? MeshLambertMaterial : MeshStandardMaterial });
   return null;
@@ -5120,7 +5133,11 @@ export default function GameScene({
       <FollowCamera platforms={platforms} focusId={followId || myPlayerId} myEntity={myEntity} yawRef={yawRef} shiftLock={Boolean(shiftLock) && !followId} onLockLost={onShiftLockLost} />
 
       <MGround halfSize={areaHalfSize} themed={phase === 'action'} lobby={phase !== 'action'} lobbyFloor={lobbyTheme.floor} pits={pits} />
-      {pits.map((p) => <MPit key={p.id} p={p} pits={pits} />)}
+      {pits.length > 0 && (
+        <StaticMerge key={pits.map((p) => p.id).join(',')}>
+          {pits.map((p) => <MPit key={p.id} p={p} pits={pits} />)}
+        </StaticMerge>
+      )}
       {phase !== 'action' && <MLobbyDecor walls={lobbyWalls} lightCount={g.lightCount} lights={g.lights} />}
 
       {phase === 'action' && (effects || []).map((effect) => (effect.sup ? <SuperFx key={effect.id} effect={effect} /> : <SkillEffect key={effect.id} effect={effect} />))}

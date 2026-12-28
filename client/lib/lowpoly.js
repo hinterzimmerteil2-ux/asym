@@ -10,6 +10,10 @@ export function setPolyScale(v) {
 
 const P = (n, min) => Math.max(min, Math.round(n * scale));
 
+export function polySeg(n, min = 3) {
+  return P(n, min);
+}
+
 class Sphere extends THREE.SphereGeometry {
   constructor(r = 1, w = 32, h = 16, ...rest) { super(r, P(w, 4), P(h, 3), ...rest); }
 }

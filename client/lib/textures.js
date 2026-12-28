@@ -3,9 +3,17 @@ import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
 const base = new Map();
 const opts = { off: false, aniso: 4 };
 
+const shared = new Map();
+
 export function setTextureQuality(off, aniso) {
   opts.off = off;
-  opts.aniso = aniso;
+  if (opts.aniso !== aniso) {
+    opts.aniso = aniso;
+    shared.forEach((t) => {
+      t.anisotropy = aniso;
+      t.needsUpdate = true;
+    });
+  }
 }
 
 function draw(name) {
@@ -181,5 +189,19 @@ export function getTexture(name, rx = 1, ry = 1) {
   t.colorSpace = SRGBColorSpace;
   t.repeat.set(rx, ry);
   t.anisotropy = opts.aniso;
+  return t;
+}
+
+export function sharedTexture(name) {
+  if (typeof document === 'undefined' || opts.off) return null;
+  let t = shared.get(name);
+  if (!t) {
+    if (!base.has(name)) base.set(name, draw(name));
+    t = new CanvasTexture(base.get(name));
+    t.wrapS = t.wrapT = RepeatWrapping;
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = opts.aniso;
+    shared.set(name, t);
+  }
   return t;
 }

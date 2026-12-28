@@ -531,11 +531,15 @@ function Dust({ half, count }) {
 }
 
 function HospitalDecor({ half, platforms, level = 'full', dust = 260, lightsOn = true }) {
-  const mats = useMemo(() => ({
-    steady: new MeshBasicMaterial({ color: '#d8e5ed' }),
-    flicker: new MeshBasicMaterial({ color: '#d8e5ed' }),
-    dead: new MeshBasicMaterial({ color: '#1b1e21' }),
-  }), []);
+  const mats = useMemo(() => {
+    const out = {
+      steady: new MeshBasicMaterial({ color: '#d8e5ed' }),
+      flicker: new MeshBasicMaterial({ color: '#d8e5ed' }),
+      dead: new MeshBasicMaterial({ color: '#1b1e21' }),
+    };
+    out.flicker.userData.live = true;
+    return out;
+  }, []);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     const on = Math.sin(t * 17) * Math.sin(t * 5.3 + 1) > -0.25 && Math.sin(t * 2.1) > -0.6;
