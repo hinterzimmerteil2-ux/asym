@@ -1064,6 +1064,9 @@ const PAIRS = [
 ["Pitido de un monitor lejano","Beep from a far-off monitor"],
 ["Cruje la estructura","The structure creaks"],
 ["Las cuentas no están disponibles ahora. Puedes jugar sin cuenta.","Accounts are not available right now. You can play without an account."],
+["Más","More"],
+["Ver todo","Show all"],
+["Ver menos","Show less"],
 ];
 
 const MAPS = { 'en-GB': new Map(), de: new Map(), pie: new Map(), skb: new Map() };

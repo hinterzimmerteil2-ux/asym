@@ -24,6 +24,16 @@ function skipped(node) {
 export default function I18n() {
   const [lang, setLang] = useState('es');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const langBox = useRef(null);
+  useEffect(() => {
+    if (!langOpen) return undefined;
+    const away = (e) => { if (!langBox.current?.contains(e.target)) setLangOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') setLangOpen(false); };
+    window.addEventListener('pointerdown', away, true);
+    window.addEventListener('keydown', esc);
+    return () => { window.removeEventListener('pointerdown', away, true); window.removeEventListener('keydown', esc); };
+  }, [langOpen]);
   const ui = useSettings();
   const langRef = useRef('es');
   const texts = useRef(new WeakMap());
@@ -143,25 +153,25 @@ export default function I18n() {
     retranslateAll();
   };
 
+  const short = (l) => (l === 'en-GB' ? 'en' : l);
+  const square = (on) => ({ ...btn.secondary(on), width: 36, height: 36, padding: 0, fontSize: 13, ...(on ? null : { background: 'rgba(19, 28, 34, 0.92)' }) });
+
   return (
     <>
     {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} lang={lang} onLang={choose} langs={LANGS} />}
     {ui.fps && <FpsCounter />}
     <AutoQuality />
     <CueCaptions />
-    <div translate="no" style={{ position: 'fixed', top: 3, right: 3, zIndex: 500, display: 'flex', gap: 3 }}>
-      <button type="button" onClick={() => setSettingsOpen(true)} title="Ajustes" aria-label="Ajustes" style={{ ...btn.secondary(false), padding: '3px 9px', fontSize: 13, background: 'rgba(19, 28, 34, 0.92)' }}>⚙</button>
-      {!narrow && LANGS.map((l) => (
-        <button
-          key={l}
-          type="button"
-          onClick={() => choose(l)}
-          aria-label={`language ${l}`}
-          style={{ ...btn.secondary(lang === l), padding: '3px 9px', fontSize: 13, ...(lang === l ? null : { background: 'rgba(19, 28, 34, 0.92)' }) }}
-        >
-          {l === 'en-GB' ? 'en' : l}
-        </button>
-      ))}
+    <div translate="no" style={{ position: 'fixed', top: 8, right: 8, zIndex: 500, display: 'flex', gap: 4, alignItems: 'flex-start' }}>
+      <button type="button" onClick={() => setSettingsOpen(true)} title="Ajustes" aria-label="Ajustes" style={square(false)}>⚙</button>
+      {!narrow && (
+        <div ref={langBox} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <button type="button" onClick={() => setLangOpen((v) => !v)} aria-expanded={langOpen} aria-label="language" style={square(langOpen)}>{short(lang)}</button>
+          {langOpen && LANGS.map((l) => (
+            <button key={l} type="button" onClick={() => { choose(l); setLangOpen(false); }} aria-label={`language ${l}`} style={square(lang === l)}>{short(l)}</button>
+          ))}
+        </div>
+      )}
     </div>
     </>
   );

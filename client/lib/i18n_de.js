@@ -1060,4 +1060,7 @@ export const DE = [
 "Piepen eines fernen Monitors",
 "Das Gebäude knarrt",
 "Konten sind gerade nicht verfügbar. Du kannst ohne Konto spielen.",
+"Mehr",
+"Alles zeigen",
+"Weniger zeigen",
 ];

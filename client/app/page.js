@@ -209,6 +209,10 @@ export default function LobbyPage() {
   const [lbWin, setLbWin] = useState(null);
   const [lbMax, setLbMax] = useState(false);
   const [lbZoom, setLbZoom] = useState(1);
+  const [lbTools, setLbTools] = useState(false);
+  const [sideMore, setSideMore] = useState(false);
+  const [hudMore, setHudMore] = useState(false);
+  const [allSteps, setAllSteps] = useState(false);
   useEffect(() => {
     try {
       const raw = JSON.parse(localStorage.getItem('asym_lobbywin') || 'null');
@@ -319,7 +323,7 @@ export default function LobbyPage() {
     const offs = [watchMedia(mc, upd), watchMedia(mp, upd)];
     return () => offs.forEach((f) => f());
   }, [input.mode]);
-  useEffect(() => { setPanelOpen(null); setChatOpen(false); setSpecIndex(0); }, [phase]);
+  useEffect(() => { setPanelOpen(null); setChatOpen(false); setSpecIndex(0); setSideMore(false); setHudMore(false); setLbTools(false); }, [phase]);
   const [errorMsg, setErrorMsg] = useState(null);
   const [guestLoading, setGuestLoading] = useState(false);
   const [joinLoading, setJoinLoading] = useState(false);
@@ -1617,7 +1621,7 @@ export default function LobbyPage() {
           />
         </div>
 
-        <div style={sx(styles.topBar, { top: 8, left: 8, maxWidth: 'calc(100% - 276px)', flexWrap: 'wrap', padding: '4px 8px', gap: 6, zIndex: 30 })}>
+        <div style={sx(styles.topBar, { top: 8, left: 8, maxWidth: compact ? 'calc(100% - 180px)' : 'calc(100% - 320px)', flexWrap: 'wrap', padding: '4px 8px', gap: 6, zIndex: 30 })}>
           <span style={styles.dot('in_room')} />
           <span style={styles.statusText}>Sala: {roomId}</span>
           <span style={styles.roleTag(isAsymRole)}>
@@ -1663,15 +1667,20 @@ export default function LobbyPage() {
           )}
         </div>
 
-        <div ref={playersBoxRef} className={phase === 'lobby' ? 'pl-overlay lb-shell lb-skin' + ((compact && !playersOpen) || touchEdit ? ' lb-off' : '') + (lbMax ? ' lb-max' : lbWin ? ' lb-custom' : '') : 'pl-overlay'} style={{ ...(phase === 'lobby' && lbWin ? { '--lb-x': lbWin.x + 'px', '--lb-y': lbWin.y + 'px', '--lb-w': lbWin.w + 'px', '--lb-h': lbWin.h + 'px' } : {}), '--lb-zoom': lbZoom, ...sx(styles.playersOverlay, { top: 52, right: 8, width: 'min(300px, calc(100% - 16px))', maxHeight: 'calc(100dvh - 72px)', overflowY: 'auto', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', scrollbarWidth: 'thin', boxSizing: 'border-box', padding: 10, zIndex: 30 }), ...((compact && !playersOpen) || touchEdit ? { display: 'none' } : {}) }}>
+        <div ref={playersBoxRef} className={phase === 'lobby' ? 'pl-overlay lb-shell lb-skin' + ((compact && !playersOpen) || touchEdit ? ' lb-off' : '') + (lbMax ? ' lb-max' : lbWin ? ' lb-custom' : '') : 'pl-overlay'} style={{ ...(phase === 'lobby' && lbWin ? { '--lb-x': lbWin.x + 'px', '--lb-y': lbWin.y + 'px', '--lb-w': lbWin.w + 'px', '--lb-h': lbWin.h + 'px' } : {}), '--lb-zoom': lbZoom, ...sx(styles.playersOverlay, { top: 52, right: 8, width: phase === 'lobby' ? 'min(300px, calc(100% - 16px))' : 'min(220px, calc(100% - 16px))', maxHeight: 'calc(100dvh - 72px)', overflowY: 'auto', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', scrollbarWidth: 'thin', boxSizing: 'border-box', padding: 10, zIndex: 30 }), ...((compact && !playersOpen) || touchEdit ? { display: 'none' } : {}) }}>
           {phase === 'lobby' && (
             <div className="lb-head" onPointerDown={lbBegin('move')} onDoubleClick={(e) => { if (!(e.target.closest && e.target.closest('button'))) lbToggleMax(); }}>
               <h2 className="lb-title">Sala de espera</h2>
               <div className="lb-tools">
+                {lbTools && (
+                  <>
                 <button type="button" style={btn.icon(false)} onClick={() => lbSetZoom(lbZoom - 0.1)} aria-label="Texto más pequeño" title="Texto más pequeño">A-</button>
                 <button type="button" style={btn.icon(false)} onClick={() => lbSetZoom(lbZoom + 0.1)} aria-label="Texto más grande" title="Texto más grande">A+</button>
                 <button type="button" style={btn.icon(lbMax)} onClick={lbToggleMax} aria-label="Maximizar" title="Maximizar o restaurar">▢</button>
                 <button type="button" style={btn.icon(false)} onClick={lbReset} aria-label="Restablecer ventana" title="Restablecer tamaño y posición">⟲</button>
+                  </>
+                )}
+                <button type="button" style={btn.icon(lbTools)} onClick={() => setLbTools((v) => !v)} aria-expanded={lbTools} aria-label="Más" title="Más">⋯</button>
               </div>
             </div>
           )}
@@ -1684,9 +1693,11 @@ export default function LobbyPage() {
           )}
           {phase === 'lobby' && !lbMax && ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map((d) => <div key={d} className={'lb-rz ' + d} onPointerDown={lbBegin(d)} />)}
           <div {...tabProps('sala')}>
-          <button type="button" style={sx(btn.secondary(copied), { marginBottom: 10 })} onClick={handleCopyInvite}>
-            {copied ? 'Enlace copiado' : 'Copiar enlace de invitación'}
-          </button>
+          {(phase === 'lobby' || sideMore) && (
+            <button type="button" style={sx(btn.secondary(copied), { marginBottom: 10 })} onClick={handleCopyInvite}>
+              {copied ? 'Enlace copiado' : 'Copiar enlace de invitación'}
+            </button>
+          )}
           <ul style={sx(styles.playerList, { maxHeight: 'none', overflowY: 'visible' })}>
             {players.map((p) => {
               const patientInfo = patients[p.id];
@@ -1736,14 +1747,17 @@ export default function LobbyPage() {
             </label>
           )}
 
-          <div style={{ marginTop: 14 }}>
-            <div style={{ color: '#9fb0ba', fontSize: 13, marginBottom: 6 }}>Lobby</div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {[{ id: 'auto', name: 'Automático' }, ...LOBBY_THEME_LIST].map((t) => (
-                <button key={t.id} type="button" style={btn.secondary(lobbyThemePref === t.id)} onClick={() => { setLobbyThemePref(t.id); setLobbyThemePrefState(t.id); }}>{t.name}</button>
-              ))}
-            </div>
-          </div>
+          {(phase === 'lobby' || sideMore) && (
+            <label style={{ display: 'block', marginTop: 14 }}>
+              <span style={{ display: 'block', color: '#9fb0ba', fontSize: 13, marginBottom: 6 }}>Lobby</span>
+              <select style={styles.mapSelect} value={lobbyThemePref} onChange={(e) => { setLobbyThemePref(e.target.value); setLobbyThemePrefState(e.target.value); }}>
+                {[{ id: 'auto', name: 'Automático' }, ...LOBBY_THEME_LIST].map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </select>
+            </label>
+          )}
+          {phase !== 'lobby' && (
+            <button type="button" style={{ ...styles.smallButton, width: '100%', marginTop: 6 }} onClick={() => setSideMore((v) => !v)} aria-expanded={sideMore}>{sideMore ? 'Ver menos' : 'Más'}</button>
+          )}
 
           </div>
           <div {...tabProps('personaje')}>
@@ -1983,7 +1997,7 @@ export default function LobbyPage() {
         )}
 
         {phase === 'action' && !isAsymRole && myPlayerId && patients[myPlayerId] && (
-          <div style={sx(styles.hpBarContainer, { ...bar, bottom: 'auto', top: compact ? 40 : 80 })}>
+          <div style={sx(styles.hpBarContainer, { ...bar, bottom: 'auto', top: compact ? 44 : 80 })}>
             <div style={sx(styles.hpBarLabel, { fontSize: 10, marginBottom: 3 })}>
               PV {fmtHp(patients[myPlayerId].hp)}/{fmtHp(patients[myPlayerId].maxHp || 120)}
             </div>
@@ -1994,7 +2008,7 @@ export default function LobbyPage() {
         )}
 
         {phase === 'action' && curatorHp && (
-          <div style={sx(styles.curatorHpBar, { ...bar, top: 50 })}>
+          <div style={sx(styles.curatorHpBar, { ...bar, top: isAsymRole ? 80 : 116 })}>
             <div style={sx(styles.hpBarLabel, { fontSize: 10, marginBottom: 3 })}>
               {compact ? 'Curador' : 'Salud del Curador'}: {Math.round(curatorHp.hp)}/{curatorHp.max}
             </div>
@@ -2029,12 +2043,15 @@ export default function LobbyPage() {
           return (
             <div style={{ position: 'absolute', left: 8, top: compact ? 96 : 200, zIndex: 40, width: compact ? 'min(260px, calc(100% - 16px))' : 'min(280px, calc(100% - 16px))', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 2, background: 'rgba(29, 42, 51,0.92)', border: '1px solid #f0b429', fontSize: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <strong>Tutorial</strong>
+                <strong>Tutorial {finished ? steps.length : current + 1}/{steps.length}</strong>
+                <span style={{ display: 'flex', gap: 4 }}>
+                {!tutorial.minimized && <button type="button" style={{ ...styles.smallButton, width: 'auto' }} onClick={() => setAllSteps((v) => !v)} aria-expanded={allSteps}>{allSteps ? 'Ver menos' : 'Ver todo'}</button>}
                 <button type="button" style={{ ...styles.smallButton, width: 'auto' }} onClick={() => setTutorial((t) => ({ ...t, minimized: !t.minimized }))}>{tutorial.minimized ? 'Mostrar' : 'Ocultar'}</button>
+                </span>
               </div>
               {!tutorial.minimized && (
                 <>
-                  {steps.map(([k, text], i) => (compact && i !== current ? null : (
+                  {steps.map(([k, text], i) => (!allSteps && i !== current ? null : (
                     <div key={k} style={{ color: tutorial.flags[k] ? '#62c9a0' : i === current ? '#f0b429' : '#9fb0ba' }}>
                       {tutorial.flags[k] ? '✓' : i === current ? '→' : '-'} {text}
                     </div>
@@ -2101,7 +2118,7 @@ export default function LobbyPage() {
         {phase === 'action' && (!spectating || ghostMode) && <TouchControls ghost={ghostMode} onReveal={() => handlePulse(0)} ghostUsed={ghostBlocked} onInteract={handleInteract} isAsymRole={isAsymRole} cardIds={hand.map((sl, i) => (flojera?.astral?.state === 'ready' && flojera.astral.slot === i ? 'astral_sphere' : sl.chosen?.id))} skillIds={mySkills.map((sk) => sk.id)} cardCooldowns={cardCooldowns} skillCooldowns={skillCooldowns} getCarry={getCarryRef.current}  canLayer={Boolean(flojera?.sup) && flojera.sup.id !== 'minceraft' && hand.some((sl) => sl.chosen && !sl.chosen.super)} cardLayer={cardLayer} onLayer={() => setCardLayer((v) => !v)} supIcons={flojera?.sup && !(cardLayer && hand.some((sl) => sl.chosen && !sl.chosen.super)) ? (flojera.sup.id === 'town_level' ? ['tl_bayoneta', 'tl_barrera', 'tl_senuelo', 'tl_carga'] : flojera.sup.id === 'platinum_star' ? ['pst_rafaga', 'pst_stellar', 'pst_atrapar', 'pst_pausa'] : flojera.sup.id === 'minceraft' ? null : ['sun_notificacion', 'sun_vuelva', 'sun_anulacion']) : null} />}
 
         {phase === 'action' && flojera && !bossHud?.isBoss && (
-          <div style={sx(styles.flojeraBarContainer, { ...bar, bottom: 'auto', top: compact ? (isAsymRole ? 40 : 64) : (isAsymRole ? 80 : 110) })}>
+          <div style={sx(styles.flojeraBarContainer, { ...bar, bottom: 'auto', top: compact ? (isAsymRole ? 44 : 80) : (isAsymRole ? 80 : 110) })}>
             <div style={sx(styles.flojeraBarLabel, { fontSize: 10, marginBottom: 3 })}>
               Flojera {Math.round(flojera.value)}/{flojera.max}{flojera.locked ? ' !' : ''}
             </div>
@@ -2312,8 +2329,7 @@ export default function LobbyPage() {
 
 
         <div style={{ ...sx(styles.chatOverlay, { bottom: 'auto', top: 52, left: 8, width: 'min(320px, calc(100% - 16px))', zIndex: 30 }), ...(compact && !chatOpen ? { display: 'none' } : {}) }}>
-          <div style={sx(styles.chatHistory, { height: 110 })}>
-            {chatMessages.length === 0 && <p style={styles.chatEmpty}>Nadie ha dicho nada todavía.</p>}
+          {chatMessages.length > 0 && <div style={{ ...styles.chatHistory, height: 'auto', maxHeight: compact ? 110 : 160 }}>
             {chatMessages.map((m, i) => (
               <p key={i} style={styles.chatLine}>
                 <span style={styles.chatAuthor(m.playerId === myPlayerId)}>
@@ -2323,7 +2339,7 @@ export default function LobbyPage() {
               </p>
             ))}
             <div ref={chatEndRef} />
-          </div>
+          </div>}
           <form onSubmit={handleSendChat} style={styles.chatInputRow}>
             <input
               style={styles.chatInput}
@@ -2338,34 +2354,33 @@ export default function LobbyPage() {
           </form>
         </div>
 
-        <button type="button" onClick={() => setHelpOpen(true)} style={sx(styles.helpButton, { top: 34, right: 8, width: 36, height: 36, zIndex: 30 })} title="Ayuda (H)" aria-label="Ayuda">?</button>
-        <button type="button" onClick={() => setProfileOpen(true)} style={sx(styles.helpButton, { top: 34, right: 50, width: 36, height: 36, zIndex: 30 })} title="Perfil y ranking" aria-label="Perfil y ranking">★</button>
-        <button
-          type="button"
-          onClick={() => updateHitboxes({ ...hitboxes, on: !hitboxes.on })}
-          style={sx(styles.hitboxButton(hitboxes.on), { top: 34, right: 52, width: 'auto', minWidth: 36, padding: '0 6px', borderRadius: 18, height: 36, zIndex: 30 })}
-          title="Hitboxes y ping (B)"
-          aria-label="Hitboxes"
-        >
-          ◎{ping !== null ? <span style={{ fontSize: 10, marginLeft: 3 }}>{ping}ms</span> : null}
-        </button>
-        <button
-          type="button"
-          onClick={() => setShiftLock((on) => !on)}
-          style={sx({ ...styles.hitboxButton(shiftLock), right: 328 }, { top: 8, right: 228, width: 36, height: 36, zIndex: 30 })}
-          title="Shiftlock (Ctrl)"
-          aria-label="Shiftlock"
-        >
-          ⌖
-        </button>
+        {(() => {
+          const square = (extra) => ({ ...extra, position: 'static', width: 36, height: 36, borderRadius: 2 });
+          const tools = (
+            <>
+              <button type="button" onClick={() => setShiftLock((on) => !on)} style={square(styles.hitboxButton(shiftLock))} title="Shiftlock (Ctrl)" aria-label="Shiftlock">⌖</button>
+              <button type="button" onClick={() => updateHitboxes({ ...hitboxes, on: !hitboxes.on })} style={{ ...square(styles.hitboxButton(hitboxes.on)), width: 'auto', minWidth: 36, padding: '0 6px' }} title="Hitboxes y ping (B)" aria-label="Hitboxes">
+                ◎{ping !== null ? <span style={{ fontSize: 10, marginLeft: 3 }}>{ping}ms</span> : null}
+              </button>
+              <button type="button" onClick={() => setProfileOpen(true)} style={square(styles.helpButton)} title="Perfil y ranking" aria-label="Perfil y ranking">★</button>
+              <button type="button" onClick={() => setHelpOpen(true)} style={square(styles.helpButton)} title="Ayuda (H)" aria-label="Ayuda">?</button>
+              {compact && <button type="button" onClick={goFullscreen} style={square(styles.helpButton)} aria-label="Pantalla completa">⛶</button>}
+            </>
+          );
+          const row = { position: 'absolute', display: 'flex', gap: 4, zIndex: 31 };
+          if (!compact) return <div style={{ ...row, top: 8, right: 88 }}>{tools}</div>;
+          return (
+            <>
+              <div style={{ ...row, top: 8, right: 48 }}>
+                <button type="button" onClick={() => setHudMore((v) => !v)} style={{ ...square(styles.helpButton), borderColor: hudMore ? '#f0b429' : '#33444f' }} aria-expanded={hudMore} aria-label="Más">⋯</button>
+                <button type="button" onClick={() => { setChatOpen(!chatOpen); setPanelOpen(false); setHudMore(false); }} style={{ ...square(styles.helpButton), borderColor: chatOpen ? '#f0b429' : '#33444f' }} aria-label="Chat">💬</button>
+                <button type="button" onClick={() => { setPanelOpen(!playersOpen); setChatOpen(false); setHudMore(false); }} style={{ ...square(styles.helpButton), borderColor: playersOpen ? '#f0b429' : '#33444f' }} aria-label="Jugadores">☰</button>
+              </div>
+              {hudMore && <div style={{ ...row, top: 48, right: 8, zIndex: 41 }}>{tools}</div>}
+            </>
+          );
+        })()}
         {shiftLock && <div style={{ position: 'absolute', left: '50%', top: '50%', width: 6, height: 6, marginLeft: -3, marginTop: -3, borderRadius: '50%', background: 'rgba(255,255,255,0.8)', pointerEvents: 'none', zIndex: 5 }} />}
-        {compact && (
-          <>
-            <button type="button" onClick={() => { setPanelOpen(!playersOpen); setChatOpen(false); }} style={sx(styles.helpButton, { top: 8, right: 96, width: 36, height: 36, zIndex: 30, borderColor: playersOpen ? '#f0b429' : '#33444f' })} aria-label="Jugadores">☰</button>
-            <button type="button" onClick={goFullscreen} style={sx(styles.helpButton, { top: 8, right: 184, width: 36, height: 36, zIndex: 30 })} aria-label="Pantalla completa">⛶</button>
-            <button type="button" onClick={() => { setChatOpen(!chatOpen); setPanelOpen(false); }} style={sx(styles.helpButton, { top: 8, right: 140, width: 36, height: 36, zIndex: 30, borderColor: chatOpen ? '#f0b429' : '#33444f' })} aria-label="Chat">💬</button>
-          </>
-        )}
         {spectating && specTargets.length > 1 && (
           <div style={{ position: 'absolute', left: '50%', bottom: 58, transform: 'translateX(-50%)', zIndex: 30, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 6, maxWidth: '92%' }}>
             {specTargets.map((id, i) => {
